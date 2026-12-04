@@ -1,0 +1,5969 @@
+{
+ "zabbix_export": {
+  "version": "7.0",
+  "template_groups": [
+   {
+    "uuid": "85c695338eb443c391a50e5835463ec9",
+    "name": "Templates/Databases"
+   }
+  ],
+  "templates": [
+   {
+    "uuid": "d923062ce2ed4c68b6ce2b9fefeb0271",
+    "template": "PostgreSQL Enterprise by Zabbix agent 2",
+    "name": "PostgreSQL Enterprise by Zabbix agent 2",
+    "description": "Self-contained PostgreSQL 14+ monitoring for Zabbix 7.0 via Agent 2 (pgsql.custom.query). One cheap query per concern; 106 items + 25 discovered prototypes, 42 triggers, 24 graphs, 5 dashboards. Requires the *.sql files from agent/queries/ on the agent host and the zbx_monitor role. Do not link together with the built-in 'PostgreSQL by Zabbix agent 2' template.",
+    "vendor": {
+     "name": "IKTEX",
+     "version": "7.0-1"
+    },
+    "groups": [
+     {
+      "name": "Templates/Databases"
+     }
+    ],
+    "tags": [
+     {
+      "tag": "class",
+      "value": "database"
+     },
+     {
+      "tag": "target",
+      "value": "postgresql"
+     }
+    ],
+    "items": [
+     {
+      "uuid": "280aef13d55646e88e484a78abf82e7c",
+      "name": "PostgreSQL: Ping",
+      "type": "ZABBIX_PASSIVE",
+      "key": "pgsql.ping[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+      "delay": "{$PG.INTERVAL.FAST}",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "1 = the monitoring role can log in and run a query.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "availability"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "valuemap": {
+       "name": "PostgreSQL ping"
+      },
+      "timeout": "10s",
+      "triggers": [
+       {
+        "uuid": "6c2c44d7d3a9477aa0ee3b1e86a19e8c",
+        "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pgsql.ping[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"])=0",
+        "name": "PostgreSQL: Instance is down or refusing connections on {HOST.NAME}",
+        "priority": "DISASTER",
+        "description": "The monitoring role cannot log in / run SELECT 1.\nCheck the service, pg_hba.conf, max_connections, disk space.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "availability"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "a0d438a00f9f426984f78aeec4caa240",
+      "name": "PostgreSQL: Server metrics (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]",
+      "delay": "{$PG.INTERVAL.FAST}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "JSON snapshot of instance health (agent/queries/pg_server.sql). Master of ~90 dependent items.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "10s",
+      "triggers": [
+       {
+        "uuid": "aad0d59ff44245e086a87fa47bc3014b",
+        "expression": "nodata(/PostgreSQL Enterprise by Zabbix agent 2/pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server],5m)=1",
+        "name": "PostgreSQL: No metrics collected for 5m on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "Agent 2 returns no data for the master query: credentials, plugin, custom query path or statement_timeout.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "availability"
+         }
+        ],
+        "dependencies": [
+         {
+          "name": "PostgreSQL: Instance is down or refusing connections on {HOST.NAME}",
+          "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pgsql.ping[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"])=0"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "fe6e7df8e1bf47908d399b5fc86a9ea4",
+      "name": "PostgreSQL: Databases (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]",
+      "delay": "{$PG.INTERVAL.SLOW}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Per-database JSON (agent/queries/pg_databases.sql). Master of the database discovery.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "10s"
+     },
+     {
+      "uuid": "c0f2218e819a4e1696ce0968100ff22e",
+      "name": "PostgreSQL: Standbys (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_replication]",
+      "delay": "{$PG.INTERVAL.FAST}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Per-standby JSON from pg_stat_replication. Master of the replication discovery.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "10s"
+     },
+     {
+      "uuid": "35b9b6b04a79431ba2437e0b941ef0ee",
+      "name": "PostgreSQL: Replication slots (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_slots]",
+      "delay": "{$PG.INTERVAL.FAST}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Per-slot JSON from pg_replication_slots. Master of the slot discovery.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "10s"
+     },
+     {
+      "uuid": "519204fd26664af79fe43032d4197987",
+      "name": "PostgreSQL: Long transactions (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_longrunning]",
+      "delay": "{$PG.INTERVAL.FAST}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Top-10 oldest open transactions.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "10s"
+     },
+     {
+      "uuid": "7c247d6a83104da39242f6c208076940",
+      "name": "PostgreSQL: Blocking chains (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_blockers]",
+      "delay": "{$PG.INTERVAL.FAST}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Top-10 blocked sessions and blockers.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "10s"
+     },
+     {
+      "uuid": "2524659d593848f68915f3f4aeb4c824",
+      "name": "PostgreSQL: Table vacuum health (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.TABLES.DB}\",pg_tables_top]",
+      "delay": "{$PG.INTERVAL.SLOW}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Top-15 tables by dead tuples in {$PG.TABLES.DB}.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "10s"
+     },
+     {
+      "uuid": "3e278c196aef4c4abed4302808ba544e",
+      "name": "PostgreSQL: pg_stat_statements top (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_statements]",
+      "delay": "{$PG.INTERVAL.SLOW}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Top-10 statements by total execution time. Empty when the extension is absent.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "10s"
+     },
+     {
+      "uuid": "4f4bac3ed3d047e8907f8a86380a9e6f",
+      "name": "PostgreSQL: pg_stat_statements summary (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_statements_summary]",
+      "delay": "{$PG.INTERVAL.FAST}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Instance-wide pg_stat_statements counters. Empty when the extension is absent.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "10s"
+     },
+     {
+      "uuid": "72bada557e524a7cbe722e8875a07fe9",
+      "name": "PostgreSQL: Version",
+      "type": "DEPENDENT",
+      "key": "pg.version",
+      "delay": "0",
+      "value_type": "CHAR",
+      "units": "",
+      "description": "Server version.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "general"
+       }
+      ],
+      "trends": "0",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].version_text"
+        ]
+       },
+       {
+        "type": "REGEX",
+        "parameters": [
+         "^(PostgreSQL [0-9.]+)",
+         "\\1"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "24b5626888b14a13a6428fc6b0bd4a69",
+        "expression": "change(/PostgreSQL Enterprise by Zabbix agent 2/pg.version)=1",
+        "name": "PostgreSQL: Version changed on {HOST.NAME}",
+        "priority": "INFO",
+        "description": "Upgrade or binary swap.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "availability"
+         }
+        ],
+        "manual_close": "YES",
+        "recovery_mode": "NONE"
+       }
+      ]
+     },
+     {
+      "uuid": "252a9a2c80f544b58cc2f9f13e66c566",
+      "name": "PostgreSQL: Version number",
+      "type": "DEPENDENT",
+      "key": "pg.version.num",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "server_version_num.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "general"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].version_num"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "1deaa0a62a03458597736c0602a49348",
+      "name": "PostgreSQL: Uptime",
+      "type": "DEPENDENT",
+      "key": "pg.uptime",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "uptime",
+      "description": "Time since postmaster start.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "availability"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].uptime_s"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "365c62cd2e484148a7b2f5645de7f345",
+        "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pg.uptime)<600",
+        "name": "PostgreSQL: Restarted on {HOST.NAME} (uptime < 10m)",
+        "priority": "INFO",
+        "description": "Postmaster restarted in the last 10 minutes.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "availability"
+         }
+        ],
+        "manual_close": "YES"
+       }
+      ]
+     },
+     {
+      "uuid": "c8a812e968f54e1dbef8abe2e21819bc",
+      "name": "PostgreSQL: Role",
+      "type": "DEPENDENT",
+      "key": "pg.is_replica",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "0 = primary, 1 = replica (pg_is_in_recovery).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].is_replica"
+        ]
+       }
+      ],
+      "valuemap": {
+       "name": "PostgreSQL role"
+      },
+      "triggers": [
+       {
+        "uuid": "4071aa5a4c5c429d8c63988cdeba021a",
+        "expression": "change(/PostgreSQL Enterprise by Zabbix agent 2/pg.is_replica)<>0",
+        "name": "PostgreSQL: Server role changed on {HOST.NAME} (failover / promotion)",
+        "priority": "HIGH",
+        "description": "primary<->replica switch detected. Verify the topology, application endpoints, and re-point monitoring if needed.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ],
+        "manual_close": "YES",
+        "recovery_mode": "NONE"
+       }
+      ]
+     },
+     {
+      "uuid": "7a4ee65655454247a26b03be3ec448f0",
+      "name": "Connections: max_connections",
+      "type": "DEPENDENT",
+      "key": "pg.max_connections",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Configured max_connections.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "connections"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].max_conn"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "b3f758c1b0e349009956f52bd604546c",
+      "name": "Connections: Total (client backends)",
+      "type": "DEPENDENT",
+      "key": "pg.conn.total",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Client sessions, excluding the monitoring session.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "connections"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].conn_total"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "9d15ebc77bb64ff88920abda0fce400a",
+      "name": "Connections: Active",
+      "type": "DEPENDENT",
+      "key": "pg.conn.active",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "state = active.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "connections"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].conn_active"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "bed7c41e1c5544d1a2da31d418dc9aad",
+      "name": "Connections: Idle",
+      "type": "DEPENDENT",
+      "key": "pg.conn.idle",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "state = idle.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "connections"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].conn_idle"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "3068b105b06d48ccbf2feaf0f218e1a7",
+      "name": "Connections: Idle in transaction",
+      "type": "DEPENDENT",
+      "key": "pg.conn.idle_tx",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Sessions holding a transaction open while doing nothing.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "connections"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].conn_idle_tx"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "04ca901267ff4475b5e47353a29b3fda",
+      "name": "Connections: Idle in transaction (aborted)",
+      "type": "DEPENDENT",
+      "key": "pg.conn.idle_tx_aborted",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "connections"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].conn_idle_tx_aborted"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "8201bc774e4b4099a1d62776f7160903",
+      "name": "Connections: Used %",
+      "type": "DEPENDENT",
+      "key": "pg.conn_used_pct",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "%",
+      "description": "Client sessions / (max_connections - superuser_reserved).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "connections"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].conn_used_pct"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "90b85f874105478f9a6a4841ad280a58",
+        "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.conn_used_pct,5m)>{$PG.CONN.HIGH}",
+        "name": "PostgreSQL: Connection usage above {$PG.CONN.HIGH}% on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "New connections will soon be refused. Check for leaks / pooling (pgbouncer).",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ]
+       },
+       {
+        "uuid": "03bffa24a2a546c6b34450d276aa7ad1",
+        "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.conn_used_pct,5m)>{$PG.CONN.WARN}",
+        "name": "PostgreSQL: Connection usage above {$PG.CONN.WARN}% on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ],
+        "dependencies": [
+         {
+          "name": "PostgreSQL: Connection usage above {$PG.CONN.HIGH}% on {HOST.NAME}",
+          "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.conn_used_pct,5m)>{$PG.CONN.HIGH}"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "f99b5d9094d04c13a2057d83d74f440c",
+      "name": "Sessions: Longest running query",
+      "type": "DEPENDENT",
+      "key": "pg.longest_query_s",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "Oldest active statement.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].longest_query_s"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "d90a228034e249f6a19be754e0b300a5",
+        "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.longest_query_s,5m)>{$PG.LONGQ.MAX}",
+        "name": "PostgreSQL: Query running > {$PG.LONGQ.MAX}s on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "66dfaf60fd354611b9202fdb0b43137a",
+      "name": "Sessions: Longest open transaction",
+      "type": "DEPENDENT",
+      "key": "pg.longest_xact_s",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "Oldest open transaction (blocks vacuum / bloats tables).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].longest_xact_s"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "919cffe7c4f449a99bb1b58ff2e3f0d3",
+        "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.longest_xact_s,5m)>{$PG.LONGXACT.MAX}",
+        "name": "PostgreSQL: Transaction open > {$PG.LONGXACT.MAX}s on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Long transactions keep old row versions alive (bloat) and delay vacuum.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "ef708b1861f54e7eab024c8e218426a1",
+      "name": "Sessions: Longest idle in transaction",
+      "type": "DEPENDENT",
+      "key": "pg.longest_idle_tx_s",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].longest_idle_tx_s"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "2129a22548e44443a85f43c7e48b65fc",
+        "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.longest_idle_tx_s,2m)>{$PG.IDLE_TX.MAX}",
+        "name": "PostgreSQL: Session idle in transaction > {$PG.IDLE_TX.MAX}s on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "An application opened a transaction and went quiet: holds locks, blocks vacuum. See the 'Sessions & Locks' dashboard.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "080c05cc84ed4eac9a4b43949a12d58b",
+      "name": "Locks: Blocked sessions",
+      "type": "DEPENDENT",
+      "key": "pg.blocked_sessions",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Sessions waiting on another session (pg_blocking_pids).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].blocked_sessions"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "f72277c079c14ff18e1a4b053116bbac",
+        "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.blocked_sessions,3m)>={$PG.BLOCKED.HIGH}",
+        "name": "PostgreSQL: {$PG.BLOCKED.HIGH}+ blocked sessions on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "Lock pile-up. Find the head blocker in 'Locks: Blocking chains'.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       },
+       {
+        "uuid": "507354c79fb043d0910c07768d7e2503",
+        "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.blocked_sessions,5m)>={$PG.BLOCKED.WARN}",
+        "name": "PostgreSQL: Blocked sessions for 5m on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ],
+        "dependencies": [
+         {
+          "name": "PostgreSQL: {$PG.BLOCKED.HIGH}+ blocked sessions on {HOST.NAME}",
+          "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.blocked_sessions,3m)>={$PG.BLOCKED.HIGH}"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "e2c27b4fdc374354bc144952d404032b",
+      "name": "Wait events: Lock",
+      "type": "DEPENDENT",
+      "key": "pg.wait.lock",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Active sessions waiting on heavyweight locks.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].wait_lock"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "22ab335532c04894a4039f9c31e1ee07",
+      "name": "Wait events: LWLock",
+      "type": "DEPENDENT",
+      "key": "pg.wait.lwlock",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Waiting on internal lightweight locks.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].wait_lwlock"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "226e2aa239bf4c2cbccb500e91aaf258",
+      "name": "Wait events: IO",
+      "type": "DEPENDENT",
+      "key": "pg.wait.io",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Waiting on disk I/O.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].wait_io"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "df23609492f14a5d9bea81d54d6b91ba",
+      "name": "Wait events: IPC",
+      "type": "DEPENDENT",
+      "key": "pg.wait.ipc",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].wait_ipc"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "4b0c6a36bd1b4ddaaa41b6cd453c665b",
+      "name": "Wait events: Client",
+      "type": "DEPENDENT",
+      "key": "pg.wait.client",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Waiting on the client (network / app).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].wait_client"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "f38171c262f642a4949d153f70c42ae0",
+      "name": "Wait events: BufferPin",
+      "type": "DEPENDENT",
+      "key": "pg.wait.bufferpin",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].wait_bufferpin"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "8cd08c8b08154b9c94f254f86d9f1e5f",
+      "name": "Wait events: Other",
+      "type": "DEPENDENT",
+      "key": "pg.wait.other",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].wait_other"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "ebbd248a489142728ab2142196fae3ad",
+      "name": "Locks: Total in pg_locks",
+      "type": "DEPENDENT",
+      "key": "pg.locks.total",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].locks_total"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "e5372ee7cf804f09ae341fce9f14b860",
+      "name": "Locks: Waiting (not granted)",
+      "type": "DEPENDENT",
+      "key": "pg.locks.waiting",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].locks_waiting"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "aaad60216fb84127b3205e249a4fbd27",
+      "name": "Locks: AccessExclusive held",
+      "type": "DEPENDENT",
+      "key": "pg.locks.access_excl",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Held AccessExclusiveLock (DDL, VACUUM FULL, LOCK TABLE).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].locks_access_excl"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "bef584f580264192b5cb5603927d2ac2",
+      "name": "Sessions: Prepared transactions",
+      "type": "DEPENDENT",
+      "key": "pg.prepared_xacts",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].prepared_xacts"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "e6a09268fe6f423199f79b830e4d6390",
+      "name": "Sessions: Oldest prepared transaction",
+      "type": "DEPENDENT",
+      "key": "pg.prepared_oldest_s",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "Orphaned prepared transactions pin xmin and locks.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].prepared_oldest_s"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "e4f3d5ffde1f4079a73e4edc3bc727c6",
+        "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pg.prepared_oldest_s)>{$PG.PREPARED.MAX}",
+        "name": "PostgreSQL: Prepared transaction older than {$PG.PREPARED.MAX}s on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Orphaned PREPARE TRANSACTION holds locks and blocks vacuum.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "031d4983c4684b65a1762eec93571192",
+      "name": "Autovacuum: Running workers",
+      "type": "DEPENDENT",
+      "key": "pg.autovac.workers",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "vacuum"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].autovac_workers"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "b5cc9cca0ca3495583afd59362096b6b",
+        "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.autovac.workers,30m)>=last(/PostgreSQL Enterprise by Zabbix agent 2/pg.autovac.max_workers)",
+        "name": "PostgreSQL: All autovacuum workers busy for 30m on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Increase autovacuum_max_workers / cost limits, or find the huge table.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "1001267df4f34af1b355ad3369fc384c",
+      "name": "Autovacuum: autovacuum_max_workers",
+      "type": "DEPENDENT",
+      "key": "pg.autovac.max_workers",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "vacuum"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].autovac_max_workers"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "5af482e2276446e5b02bd87af5c0c164",
+      "name": "Replication: WAL sender processes",
+      "type": "DEPENDENT",
+      "key": "pg.walsenders",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].walsenders"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "9e2374689e814b3898bec9fdce3d0748",
+      "name": "Replication: Connected standbys",
+      "type": "DEPENDENT",
+      "key": "pg.repl_count",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Rows in pg_stat_replication (primary).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].repl_count"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "b16998abdea148b989ca2869e245fdb3",
+        "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pg.is_replica)=0 and last(/PostgreSQL Enterprise by Zabbix agent 2/pg.repl_count)<{$PG.REPL.EXPECTED}",
+        "name": "PostgreSQL: Fewer standbys connected than expected on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "Set {$PG.REPL.EXPECTED} on the primary host to the number of standbys.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "294505f58b1a4ceb944473fcc3a93ad3",
+      "name": "Replication: Synchronous standbys",
+      "type": "DEPENDENT",
+      "key": "pg.repl_sync_count",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].repl_sync_count"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "40941a9eba2a4f3a8aaf544af62f210a",
+      "name": "Replication: Max replay lag (primary view)",
+      "type": "DEPENDENT",
+      "key": "pg.repl_max_replay_bytes",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "B",
+      "description": "Largest current_lsn - replay_lsn.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].repl_max_replay_bytes"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "76e9b1f2315d492ca90a12dbd672efb3",
+        "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.repl_max_replay_bytes,5m)>{$PG.REPL.LAG.BYTES}",
+        "name": "PostgreSQL: Replication lag above {$PG.REPL.LAG.BYTES} bytes on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "b38a961e1d5e42699f0977c1f7a433a9",
+      "name": "Replication: Max replay lag time (primary view)",
+      "type": "DEPENDENT",
+      "key": "pg.repl_max_replay_s",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "Largest pg_stat_replication.replay_lag.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].repl_max_replay_s"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "cced86d5d0bf4e13b5dbeb1a86aa4db7",
+        "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.repl_max_replay_s,5m)>{$PG.REPL.LAG.HIGH}",
+        "name": "PostgreSQL: Replication lag > {$PG.REPL.LAG.HIGH}s (primary view) on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ]
+       },
+       {
+        "uuid": "f3a2f6c8dfeb49e9b2d360c779823674",
+        "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.repl_max_replay_s,5m)>{$PG.REPL.LAG.WARN}",
+        "name": "PostgreSQL: Replication lag > {$PG.REPL.LAG.WARN}s (primary view) on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ],
+        "dependencies": [
+         {
+          "name": "PostgreSQL: Replication lag > {$PG.REPL.LAG.HIGH}s (primary view) on {HOST.NAME}",
+          "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.repl_max_replay_s,5m)>{$PG.REPL.LAG.HIGH}"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "bb8b9c355dd9455091bfcc3209f3c9ab",
+      "name": "Replication: Slots",
+      "type": "DEPENDENT",
+      "key": "pg.slots.total",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].slots_total"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "e5bfce5622d342058efdf61dc5265ffb",
+      "name": "Replication: Inactive slots",
+      "type": "DEPENDENT",
+      "key": "pg.slots.inactive",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Inactive slots retain WAL until disk is full.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].slots_inactive"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "29ba49c64d55419ab8407078445ecf1f",
+        "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.slots.inactive,30m)>0",
+        "name": "PostgreSQL: Inactive replication slot on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Inactive slots retain WAL. Drop the slot or bring the consumer back.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "f42ca6b6e730469d934c0a472e847855",
+      "name": "Replication: Lost slots",
+      "type": "DEPENDENT",
+      "key": "pg.slots.lost",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "wal_status = lost: standby must be rebuilt.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].slots_lost"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "d3addc92e80440898162980fcf80f28c",
+        "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pg.slots.lost)>0",
+        "name": "PostgreSQL: Replication slot LOST on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "The slot's WAL was removed (max_slot_wal_keep_size). The standby must be re-created.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "3ba9a158bcba45a9adf0b5bfc32b86be",
+      "name": "Replication: Max WAL retained by a slot",
+      "type": "DEPENDENT",
+      "key": "pg.slots.max_retained",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "B",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].slots_max_retained_bytes"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "d483d5a76f57491d83f16150acc8011f",
+        "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pg.slots.max_retained)>{$PG.SLOT.RETAINED.HIGH}",
+        "name": "PostgreSQL: Slot retains > {$PG.SLOT.RETAINED.HIGH} bytes of WAL on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "pg_wal may fill the disk.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ]
+       },
+       {
+        "uuid": "d7c6df514fa24adca84d46b86069aca3",
+        "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pg.slots.max_retained)>{$PG.SLOT.RETAINED.WARN}",
+        "name": "PostgreSQL: Slot retains > {$PG.SLOT.RETAINED.WARN} bytes of WAL on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ],
+        "dependencies": [
+         {
+          "name": "PostgreSQL: Slot retains > {$PG.SLOT.RETAINED.HIGH} bytes of WAL on {HOST.NAME}",
+          "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pg.slots.max_retained)>{$PG.SLOT.RETAINED.HIGH}"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "a702706276e3490a930891308ea3a640",
+      "name": "Replication: WAL receiver streaming (replica view)",
+      "type": "DEPENDENT",
+      "key": "pg.walreceiver_streaming",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "1 on a healthy standby.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].walreceiver_streaming"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "f60a87ac85424fb696f3869c60287c5f",
+        "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pg.is_replica)=1 and max(/PostgreSQL Enterprise by Zabbix agent 2/pg.walreceiver_streaming,3m)=0",
+        "name": "PostgreSQL: Replica is not streaming from primary on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "WAL receiver is down: replica is falling behind or disconnected.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "c8081631cdd44301ab58a8d1ca38da9a",
+      "name": "Replication: Received-not-replayed WAL (replica view)",
+      "type": "DEPENDENT",
+      "key": "pg.replica_apply_gap_bytes",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "B",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].replica_apply_gap_bytes"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "7b6b25a257a8458594e9ee6604499f2c",
+      "name": "Replication: Replay delay (replica view)",
+      "type": "DEPENDENT",
+      "key": "pg.replica_lag_s",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "0 when fully replayed (so an idle primary does not look like lag).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].replica_lag_s"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "f5a1afad80d24bfd98823bae91a4ca68",
+        "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.replica_lag_s,5m)>{$PG.REPL.LAG.HIGH}",
+        "name": "PostgreSQL: Replica replay delay > {$PG.REPL.LAG.HIGH}s on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ]
+       },
+       {
+        "uuid": "0cebe74338d24208a71c5605951fca26",
+        "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.replica_lag_s,5m)>{$PG.REPL.LAG.WARN}",
+        "name": "PostgreSQL: Replica replay delay > {$PG.REPL.LAG.WARN}s on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ],
+        "dependencies": [
+         {
+          "name": "PostgreSQL: Replica replay delay > {$PG.REPL.LAG.HIGH}s on {HOST.NAME}",
+          "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.replica_lag_s,5m)>{$PG.REPL.LAG.HIGH}"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "5e923397a7e248cdb5c58b93239e8aba",
+      "name": "WAL: pg_wal directory size",
+      "type": "DEPENDENT",
+      "key": "pg.wal_dir_bytes",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "B",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "wal"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].wal_dir_bytes"
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "ad2089336fb943318572467370915fd8",
+        "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pg.wal_dir_bytes)>{$PG.WALDIR.WARN}",
+        "name": "PostgreSQL: pg_wal larger than {$PG.WALDIR.WARN} bytes on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Causes: failing archive_command, inactive slot, heavy write burst.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "051c67e2a22c40f5bb1b4b1bb5a9d195",
+      "name": "WAL: pg_wal file count",
+      "type": "DEPENDENT",
+      "key": "pg.wal_dir_files",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "wal"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].wal_dir_files"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "75fdb6717abe4109956a6a9f7f01e059",
+      "name": "WAL: archive_mode",
+      "type": "DEPENDENT",
+      "key": "pg.archive_mode",
+      "delay": "0",
+      "value_type": "CHAR",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "archiver"
+       }
+      ],
+      "trends": "0",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].archive_mode"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "8b6a1857b3e4468db9f256e21f8b6e11",
+      "name": "Archiver: Age of last archived WAL",
+      "type": "DEPENDENT",
+      "key": "pg.archive.last_archived_age",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "-1 = never archived.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "archiver"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].last_archived_age"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "069f332d413b45ada912689b6cc0e574",
+      "name": "Archiver: Age of last failure",
+      "type": "DEPENDENT",
+      "key": "pg.archive.last_failed_age",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "-1 = never failed.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "archiver"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].last_failed_age"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "76195238eafb4b63a92997591ff00f01",
+      "name": "Data checksums enabled",
+      "type": "DEPENDENT",
+      "key": "pg.data_checksums",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "general"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].data_checksums"
+        ]
+       }
+      ],
+      "valuemap": {
+       "name": "PostgreSQL yes/no"
+      }
+     },
+     {
+      "uuid": "0a06faf469324d7698dfffcd6bc649f3",
+      "name": "pg_stat_statements available",
+      "type": "DEPENDENT",
+      "key": "pg.has_pgss",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Visible in {$PG.DATABASE}.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "statements"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].has_pgss"
+        ]
+       }
+      ],
+      "valuemap": {
+       "name": "PostgreSQL yes/no"
+      }
+     },
+     {
+      "uuid": "c09e318d38fa42dbac016a8c113ad7fc",
+      "name": "WAL: Generated",
+      "type": "DEPENDENT",
+      "key": "pg.wal_generated.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "Bps",
+      "description": "Growth of the WAL position (primary: current LSN, replica: replay LSN).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "wal"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].wal_lsn_bytes"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "d4805926c7f24aa7aac0308a469a3d0f",
+      "name": "WAL: Bytes written (pg_stat_wal)",
+      "type": "DEPENDENT",
+      "key": "pg.wal_bytes.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "Bps",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "wal"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].wal_bytes"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "ae43b38a04474a60883fb7f8d9387853",
+      "name": "WAL: Records",
+      "type": "DEPENDENT",
+      "key": "pg.wal_records.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "wal"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].wal_records"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "782c329bb8d84133a1bdae7eae08d2c8",
+      "name": "WAL: Full page images",
+      "type": "DEPENDENT",
+      "key": "pg.wal_fpi.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "High right after checkpoints; tune checkpoint spacing.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "wal"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].wal_fpi"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "beee1e8de9ca4b3096fc3a93ae1f7794",
+      "name": "WAL: Buffers full",
+      "type": "DEPENDENT",
+      "key": "pg.wal_buffers_full.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "Backends wrote WAL because wal_buffers was full.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "wal"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].wal_buffers_full"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "1accb3e211ec46dd91c6b23142661cd2",
+      "name": "Archiver: Archived WAL files",
+      "type": "DEPENDENT",
+      "key": "pg.archived.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "archiver"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].archived_count"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "36abae20908d4236a5f825f9a23f9c4a",
+      "name": "Archiver: Failed attempts",
+      "type": "DEPENDENT",
+      "key": "pg.archived_failed.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "Non-zero means archive_command is failing: WAL piles up in pg_wal.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "archiver"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].failed_count"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "971161777a9948749246983d5c312c37",
+        "expression": "max(/PostgreSQL Enterprise by Zabbix agent 2/pg.archived_failed.rate,10m)>0",
+        "name": "PostgreSQL: WAL archiving is failing on {HOST.NAME}",
+        "priority": "AVERAGE",
+        "description": "archive_command returns errors. WAL accumulates in pg_wal; PITR window is at risk.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "5493c9dc7cfe4131bdd0d6a5b44a812d",
+      "name": "BGWriter: Buffers cleaned",
+      "type": "DEPENDENT",
+      "key": "pg.bgw_clean.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "checkpoints"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].bgw_buffers_clean"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "12c09e2af13a4808be721d95e75e7f78",
+      "name": "BGWriter: Stopped (maxwritten)",
+      "type": "DEPENDENT",
+      "key": "pg.bgw_maxwritten.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "bgwriter_lru_maxpages reached.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "checkpoints"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].bgw_maxwritten_clean"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "ae7888943e5844269e0498c21c29aac6",
+      "name": "BGWriter: Buffers allocated",
+      "type": "DEPENDENT",
+      "key": "pg.bgw_alloc.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "checkpoints"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].bgw_buffers_alloc"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "a72dc3c863d648d294baaea7cd61bbd3",
+      "name": "Checkpoints: Scheduled",
+      "type": "DEPENDENT",
+      "key": "pg.ckpt_timed.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "Triggered by checkpoint_timeout.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "checkpoints"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].ckpt_timed"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "8d40a351cb8b452798405817d4afc6cd",
+      "name": "Checkpoints: Requested",
+      "type": "DEPENDENT",
+      "key": "pg.ckpt_req.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "Triggered by WAL volume (max_wal_size) or manual CHECKPOINT.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "checkpoints"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].ckpt_req"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "46f652b2942b4a9d875de3a3bb44da05",
+      "name": "Checkpoints: Write time",
+      "type": "DEPENDENT",
+      "key": "pg.ckpt_write_ms.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "ms/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "checkpoints"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].ckpt_write_ms"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "9df2e49b3e1f4848a44e2afdcd77220e",
+      "name": "Checkpoints: Sync time",
+      "type": "DEPENDENT",
+      "key": "pg.ckpt_sync_ms.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "ms/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "checkpoints"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].ckpt_sync_ms"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "99734b8aa50d40d9a49693f6987a3201",
+      "name": "Checkpoints: Buffers written",
+      "type": "DEPENDENT",
+      "key": "pg.ckpt_buffers.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "checkpoints"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].ckpt_buffers"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "ee6e193ef57347e6a4af982c6954fa85",
+      "name": "Transactions: Commits",
+      "type": "DEPENDENT",
+      "key": "pg.xact_commit.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].xact_commit"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "d06ca381b2c7484ba2a0d621a2059a2b",
+      "name": "Transactions: Rollbacks",
+      "type": "DEPENDENT",
+      "key": "pg.xact_rollback.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].xact_rollback"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "0d88308fd9534365a9f522ab06235e24",
+      "name": "Cache: Blocks read from disk",
+      "type": "DEPENDENT",
+      "key": "pg.blks_read.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "cache"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].blks_read"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "a0907767e43840739e0fd3238db60272",
+      "name": "Cache: Blocks hit in shared buffers",
+      "type": "DEPENDENT",
+      "key": "pg.blks_hit.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "cache"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].blks_hit"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "0434cf8f351846f79c712475f3ecb60b",
+      "name": "Tuples: Returned",
+      "type": "DEPENDENT",
+      "key": "pg.tup_returned.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "Rows read by sequential/index scans.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].tup_returned"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "01e87030f34e483781e59a2039e9f126",
+      "name": "Tuples: Fetched",
+      "type": "DEPENDENT",
+      "key": "pg.tup_fetched.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "Rows fetched by index scans.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].tup_fetched"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "9417b6d854ae4387876503622d899b61",
+      "name": "Tuples: Inserted",
+      "type": "DEPENDENT",
+      "key": "pg.tup_inserted.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].tup_inserted"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "ff10bfa5fb4e4317aa220f858c9b594a",
+      "name": "Tuples: Updated",
+      "type": "DEPENDENT",
+      "key": "pg.tup_updated.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].tup_updated"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "0d29dcb3d9214bbcb7be684aaebabe62",
+      "name": "Tuples: Deleted",
+      "type": "DEPENDENT",
+      "key": "pg.tup_deleted.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].tup_deleted"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "168699bb0ce948f7a50698a5a9355e0e",
+      "name": "Temp files: Created",
+      "type": "DEPENDENT",
+      "key": "pg.temp_files.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "Sorts/hashes spilling to disk: raise work_mem or fix the query.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].temp_files"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "e80a629a087746efb0f40e97204cf1e3",
+      "name": "Temp files: Written",
+      "type": "DEPENDENT",
+      "key": "pg.temp_bytes.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "Bps",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].temp_bytes"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "a514122406914204bd4a8bada1576035",
+        "expression": "avg(/PostgreSQL Enterprise by Zabbix agent 2/pg.temp_bytes.rate,15m)>{$PG.TEMP.BYTES.MAX}",
+        "name": "PostgreSQL: Heavy temp file writes on {HOST.NAME}",
+        "priority": "INFO",
+        "description": "work_mem too small for sorts/hashes.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "f3295f87c18a4a97a1c698c3307a857d",
+      "name": "Locks: Deadlocks",
+      "type": "DEPENDENT",
+      "key": "pg.deadlocks.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].deadlocks"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "e280ec9365524c5a84ba0383d22ecd64",
+        "expression": "max(/PostgreSQL Enterprise by Zabbix agent 2/pg.deadlocks.rate,10m)>0",
+        "name": "PostgreSQL: Deadlocks detected on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Check the server log (log_lock_waits) for the participating statements.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "0809316ac4864547a391986c0c496656",
+      "name": "Replication: Query conflicts (replica)",
+      "type": "DEPENDENT",
+      "key": "pg.conflicts.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "Queries cancelled on a standby by recovery.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].conflicts"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "cf82c10d81af425ea4f4cfbfd3eaad01",
+        "expression": "max(/PostgreSQL Enterprise by Zabbix agent 2/pg.conflicts.rate,15m)>0",
+        "name": "PostgreSQL: Recovery conflicts on replica {HOST.NAME}",
+        "priority": "INFO",
+        "description": "Queries are being cancelled by WAL replay on the standby.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "c5e4f43b6c9c49f089af1178fc28b754",
+      "name": "Data checksum failures",
+      "type": "DEPENDENT",
+      "key": "pg.checksum_failures.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "ANY value > 0 = data corruption.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "general"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_server]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].checksum_failures"
+        ]
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "f5b9112d5dd7400b8d10571ba4246d6a",
+        "expression": "max(/PostgreSQL Enterprise by Zabbix agent 2/pg.checksum_failures.rate,1h)>0",
+        "name": "PostgreSQL: Data checksum failures on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "Possible storage corruption. Check pg_stat_database.checksum_last_failure and the log.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "availability"
+         }
+        ],
+        "manual_close": "YES"
+       }
+      ]
+     },
+     {
+      "uuid": "395b890b7d324a91b1e012845c982aa5",
+      "name": "Transactions: Per second",
+      "type": "CALCULATED",
+      "key": "pg.tps",
+      "delay": "{$PG.INTERVAL.FAST}",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "Commits + rollbacks.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "params": "sum(//pg.xact_commit.rate,#1)+sum(//pg.xact_rollback.rate,#1)"
+     },
+     {
+      "uuid": "d1470edfa249423e9f157ecff34be50c",
+      "name": "Transactions: Rollback ratio",
+      "type": "CALCULATED",
+      "key": "pg.rollback.pct",
+      "delay": "{$PG.INTERVAL.FAST}",
+      "value_type": "FLOAT",
+      "units": "%",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "params": "100*sum(//pg.xact_rollback.rate,#1)/(sum(//pg.tps,#1)+0.000001)",
+      "triggers": [
+       {
+        "uuid": "cc8d19e6e6d14d838b33eac9d436e9fb",
+        "expression": "avg(/PostgreSQL Enterprise by Zabbix agent 2/pg.rollback.pct,15m)>{$PG.ROLLBACK.PCT} and avg(/PostgreSQL Enterprise by Zabbix agent 2/pg.tps,15m)>{$PG.ROLLBACK.MINTPS}",
+        "name": "PostgreSQL: Rollback ratio above {$PG.ROLLBACK.PCT}% on {HOST.NAME}",
+        "priority": "INFO",
+        "description": "Application errors or retry storms.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "87e5380d98a843719f9739776e4f7402",
+      "name": "Cache: Hit ratio",
+      "type": "CALCULATED",
+      "key": "pg.cache.hit.pct",
+      "delay": "{$PG.INTERVAL.FAST}",
+      "value_type": "FLOAT",
+      "units": "%",
+      "description": "Shared-buffer hit ratio (reads served from OS cache count as misses). 100 when idle.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "cache"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "params": "100-100*sum(//pg.blks_read.rate,#1)/(sum(//pg.blks_hit.rate,#1)+sum(//pg.blks_read.rate,#1)+0.000001)",
+      "triggers": [
+       {
+        "uuid": "bdc2f68dffc04d4d82f996907cd37cde",
+        "expression": "avg(/PostgreSQL Enterprise by Zabbix agent 2/pg.cache.hit.pct,15m)<{$PG.CACHE.HIT.MIN} and avg(/PostgreSQL Enterprise by Zabbix agent 2/pg.blks_read.rate,15m)>{$PG.CACHE.MINREADS}",
+        "name": "PostgreSQL: Buffer cache hit ratio below {$PG.CACHE.HIT.MIN}% on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Working set larger than shared_buffers or missing indexes.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "cfe82f4b5d28469eaa4b99c916194c3d",
+      "name": "Replication: Lag (effective)",
+      "type": "CALCULATED",
+      "key": "pg.repl_lag_effective",
+      "delay": "{$PG.INTERVAL.FAST}",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "Single lag figure for any role: worst standby lag seen from a primary, or replay delay on a replica.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "params": "sum(//pg.repl_max_replay_s,#1)+sum(//pg.replica_lag_s,#1)"
+     },
+     {
+      "uuid": "301fef017b154f0aa58f31a5c6a0dfdf",
+      "name": "Checkpoints: Requested share",
+      "type": "CALCULATED",
+      "key": "pg.ckpt.req.pct",
+      "delay": "{$PG.INTERVAL.FAST}",
+      "value_type": "FLOAT",
+      "units": "%",
+      "description": "High share = max_wal_size too small for the write load.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "checkpoints"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "params": "100*sum(//pg.ckpt_req.rate,#1)/(sum(//pg.ckpt_timed.rate,#1)+sum(//pg.ckpt_req.rate,#1)+0.000001)",
+      "triggers": [
+       {
+        "uuid": "38069f0fe257448794e8f4fd5cd6299d",
+        "expression": "avg(/PostgreSQL Enterprise by Zabbix agent 2/pg.ckpt.req.pct,1h)>{$PG.CKPT.REQ.PCT} and avg(/PostgreSQL Enterprise by Zabbix agent 2/pg.ckpt_req.rate,1h)>0.0005",
+        "name": "PostgreSQL: Most checkpoints are requested, not scheduled on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Increase max_wal_size.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "06fad8d819224a179965dca9fb0a50a4",
+      "name": "Sessions: Longest transactions (top 10)",
+      "type": "DEPENDENT",
+      "key": "pg.longrunning.text",
+      "delay": "0",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Oldest open transactions with current statement.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "0",
+      "history": "7d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_longrunning]"
+      },
+      "preprocessing": [
+       {
+        "type": "JAVASCRIPT",
+        "parameters": [
+         "var rows=JSON.parse(value);\nif(!rows||!rows.length){return \"No open transactions.\";}\nvar cols=[[\"pid\", \"PID\", 7, \"\"], [\"usename\", \"USER\", 12, \"\"], [\"datname\", \"DB\", 10, \"\"], [\"state\", \"STATE\", 19, \"\"], [\"wait\", \"WAIT\", 18, \"\"], [\"xact_s\", \"XACT\", 7, \"dur\"], [\"query_s\", \"QUERY\", 7, \"dur\"], [\"query\", \"STATEMENT\", 0, \"\"]];\nfunction pad(s,n){s=(s===null||s===undefined)?'':String(s);if(n===0){return s;}while(s.length<n){s+=' ';}return s.substring(0,n);}\nfunction hb(b){b=Number(b);var u=['B','KiB','MiB','GiB','TiB'];var i=0;while(b>=1024&&i<4){b/=1024;i++;}return (i?b.toFixed(1):b)+' '+u[i];}\nfunction dur(s){s=Number(s);if(s<0){return 'never';}if(s<120){return s+'s';}if(s<7200){return Math.round(s/60)+'m';}if(s<172800){return (s/3600).toFixed(1)+'h';}return (s/86400).toFixed(1)+'d';}\nfunction f(v,m){if(m==='bytes'){return hb(v);}if(m==='dur'){return dur(v);}return v;}\nvar out=[],h=[],i,j;\nfor(j=0;j<cols.length;j++){h.push(pad(cols[j][1],cols[j][2]));}\nout.push(h.join(' '));\nfor(i=0;i<rows.length;i++){var l=[];for(j=0;j<cols.length;j++){l.push(pad(f(rows[i][cols[j][0]],cols[j][3]),cols[j][2]));}out.push(l.join(' '));}\nreturn out.join('\\n');"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "3ddc88861b1342c892e84cb87aa9d289",
+      "name": "Locks: Blocking chains (top 10)",
+      "type": "DEPENDENT",
+      "key": "pg.blockers.text",
+      "delay": "0",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Who blocks whom right now.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "0",
+      "history": "7d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_blockers]"
+      },
+      "preprocessing": [
+       {
+        "type": "JAVASCRIPT",
+        "parameters": [
+         "var rows=JSON.parse(value);\nif(!rows||!rows.length){return \"No blocked sessions.\";}\nvar cols=[[\"blocked_pid\", \"BLOCKED\", 8, \"\"], [\"waiting_s\", \"WAITING\", 8, \"dur\"], [\"blocker_pid\", \"BLOCKER\", 8, \"\"], [\"blocker_state\", \"B.STATE\", 20, \"\"], [\"blocked_query\", \"BLOCKED STATEMENT\", 50, \"\"], [\"blocker_query\", \"BLOCKER STATEMENT\", 0, \"\"]];\nfunction pad(s,n){s=(s===null||s===undefined)?'':String(s);if(n===0){return s;}while(s.length<n){s+=' ';}return s.substring(0,n);}\nfunction hb(b){b=Number(b);var u=['B','KiB','MiB','GiB','TiB'];var i=0;while(b>=1024&&i<4){b/=1024;i++;}return (i?b.toFixed(1):b)+' '+u[i];}\nfunction dur(s){s=Number(s);if(s<0){return 'never';}if(s<120){return s+'s';}if(s<7200){return Math.round(s/60)+'m';}if(s<172800){return (s/3600).toFixed(1)+'h';}return (s/86400).toFixed(1)+'d';}\nfunction f(v,m){if(m==='bytes'){return hb(v);}if(m==='dur'){return dur(v);}return v;}\nvar out=[],h=[],i,j;\nfor(j=0;j<cols.length;j++){h.push(pad(cols[j][1],cols[j][2]));}\nout.push(h.join(' '));\nfor(i=0;i<rows.length;i++){var l=[];for(j=0;j<cols.length;j++){l.push(pad(f(rows[i][cols[j][0]],cols[j][3]),cols[j][2]));}out.push(l.join(' '));}\nreturn out.join('\\n');"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "8991bcad89e14387b7fa56b12172cc61",
+      "name": "Vacuum: Tables by dead tuples (top 15)",
+      "type": "DEPENDENT",
+      "key": "pg.tables.text",
+      "delay": "0",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Tables with most dead tuples in {$PG.TABLES.DB}. Size is a lock-free estimate.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "vacuum"
+       }
+      ],
+      "trends": "0",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.TABLES.DB}\",pg_tables_top]"
+      },
+      "preprocessing": [
+       {
+        "type": "JAVASCRIPT",
+        "parameters": [
+         "var rows=JSON.parse(value);\nif(!rows||!rows.length){return \"No user tables in {$PG.TABLES.DB}.\";}\nvar cols=[[\"tbl\", \"TABLE\", 34, \"\"], [\"live\", \"LIVE\", 11, \"\"], [\"dead\", \"DEAD\", 11, \"\"], [\"dead_pct\", \"DEAD%\", 7, \"\"], [\"size_bytes\", \"SIZE~\", 10, \"bytes\"], [\"vacuum_age_s\", \"LAST VAC\", 9, \"dur\"], [\"seq_scan\", \"SEQ_SCAN\", 11, \"\"], [\"idx_scan\", \"IDX_SCAN\", 0, \"\"]];\nfunction pad(s,n){s=(s===null||s===undefined)?'':String(s);if(n===0){return s;}while(s.length<n){s+=' ';}return s.substring(0,n);}\nfunction hb(b){b=Number(b);var u=['B','KiB','MiB','GiB','TiB'];var i=0;while(b>=1024&&i<4){b/=1024;i++;}return (i?b.toFixed(1):b)+' '+u[i];}\nfunction dur(s){s=Number(s);if(s<0){return 'never';}if(s<120){return s+'s';}if(s<7200){return Math.round(s/60)+'m';}if(s<172800){return (s/3600).toFixed(1)+'h';}return (s/86400).toFixed(1)+'d';}\nfunction f(v,m){if(m==='bytes'){return hb(v);}if(m==='dur'){return dur(v);}return v;}\nvar out=[],h=[],i,j;\nfor(j=0;j<cols.length;j++){h.push(pad(cols[j][1],cols[j][2]));}\nout.push(h.join(' '));\nfor(i=0;i<rows.length;i++){var l=[];for(j=0;j<cols.length;j++){l.push(pad(f(rows[i][cols[j][0]],cols[j][3]),cols[j][2]));}out.push(l.join(' '));}\nreturn out.join('\\n');"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "14d7e735de684eb3948ef82b25e19a1b",
+      "name": "Statements: Top 10 by total time",
+      "type": "DEPENDENT",
+      "key": "pg.pgss.text",
+      "delay": "0",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "pg_stat_statements top statements (all databases).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "statements"
+       }
+      ],
+      "trends": "0",
+      "history": "7d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_statements]"
+      },
+      "preprocessing": [
+       {
+        "type": "JAVASCRIPT",
+        "parameters": [
+         "var rows=JSON.parse(value);\nif(!rows||!rows.length){return \"pg_stat_statements is not available in {$PG.DATABASE}.\";}\nvar cols=[[\"db\", \"DB\", 10, \"\"], [\"calls\", \"CALLS\", 10, \"\"], [\"total_ms\", \"TOTAL ms\", 12, \"\"], [\"mean_ms\", \"MEAN ms\", 9, \"\"], [\"rows\", \"ROWS\", 10, \"\"], [\"hit_pct\", \"HIT%\", 6, \"\"], [\"query\", \"STATEMENT\", 0, \"\"]];\nfunction pad(s,n){s=(s===null||s===undefined)?'':String(s);if(n===0){return s;}while(s.length<n){s+=' ';}return s.substring(0,n);}\nfunction hb(b){b=Number(b);var u=['B','KiB','MiB','GiB','TiB'];var i=0;while(b>=1024&&i<4){b/=1024;i++;}return (i?b.toFixed(1):b)+' '+u[i];}\nfunction dur(s){s=Number(s);if(s<0){return 'never';}if(s<120){return s+'s';}if(s<7200){return Math.round(s/60)+'m';}if(s<172800){return (s/3600).toFixed(1)+'h';}return (s/86400).toFixed(1)+'d';}\nfunction f(v,m){if(m==='bytes'){return hb(v);}if(m==='dur'){return dur(v);}return v;}\nvar out=[],h=[],i,j;\nfor(j=0;j<cols.length;j++){h.push(pad(cols[j][1],cols[j][2]));}\nout.push(h.join(' '));\nfor(i=0;i<rows.length;i++){var l=[];for(j=0;j<cols.length;j++){l.push(pad(f(rows[i][cols[j][0]],cols[j][3]),cols[j][2]));}out.push(l.join(' '));}\nreturn out.join('\\n');"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "a4c4f9632ae840b488ef7718d6945ad1",
+      "name": "Vacuum: Dead tuples in worst table",
+      "type": "DEPENDENT",
+      "key": "pg.tables.top_dead",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "vacuum"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.TABLES.DB}\",pg_tables_top]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].dead"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "440d7eb1ecef41de8f04e7d0f9e418a6",
+      "name": "Vacuum: Dead tuple % of worst table",
+      "type": "DEPENDENT",
+      "key": "pg.tables.top_dead_pct",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "%",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "vacuum"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.TABLES.DB}\",pg_tables_top]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].dead_pct"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "966d552732124418bc02d7c95bafb3b6",
+        "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pg.tables.top_dead)>{$PG.DEAD.MIN} and last(/PostgreSQL Enterprise by Zabbix agent 2/pg.tables.top_dead_pct)>{$PG.DEAD.PCT}",
+        "name": "PostgreSQL: Vacuum is behind on {HOST.NAME} ({$PG.TABLES.DB})",
+        "priority": "WARNING",
+        "description": "See 'Vacuum: Tables by dead tuples' on the Databases dashboard.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "48d9869e078b4a0cb96a0ba9129c8fd6",
+      "name": "Statements: Calls",
+      "type": "DEPENDENT",
+      "key": "pg.pgss.calls.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "statements"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_statements_summary]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].calls"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "686052f1299b434cae72325ad24e5802",
+      "name": "Statements: Execution time (all backends)",
+      "type": "DEPENDENT",
+      "key": "pg.pgss.exec_ms.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "ms/s",
+      "description": "Milliseconds of query execution per wall-clock second = average number of busy backends x 1000.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "statements"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_statements_summary]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].exec_ms"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "fe7becdf7a03479fbab38703195dccec",
+      "name": "Statements: Rows processed",
+      "type": "DEPENDENT",
+      "key": "pg.pgss.rows.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "statements"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_statements_summary]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].rows"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "24c37a216b384dbaa282dccfb56231a9",
+      "name": "Statements: Temp blocks written",
+      "type": "DEPENDENT",
+      "key": "pg.pgss.temp_blks.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "statements"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_statements_summary]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].temp_blks_w"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "f4785a490cb7448694e0410a764b5769",
+      "name": "Statements: WAL generated",
+      "type": "DEPENDENT",
+      "key": "pg.pgss.wal_bytes.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "Bps",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "statements"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_statements_summary]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].wal_bytes"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "6b24b173f9b34d9d9436682b6fa00e7a",
+      "name": "Statements: Entries evicted",
+      "type": "DEPENDENT",
+      "key": "pg.pgss.dealloc.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "Non-zero: raise pg_stat_statements.max.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "statements"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_statements_summary]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].dealloc"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "16330a4e9c31459c919384a9017009ce",
+      "name": "Statements: Tracked entries",
+      "type": "DEPENDENT",
+      "key": "pg.pgss.tracked",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "statements"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_statements_summary]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].tracked"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "198de97a0cd64e71a8dfb9f4ff7d0f8c",
+      "name": "Statements: Average time per call",
+      "type": "CALCULATED",
+      "key": "pg.pgss.avg_ms",
+      "delay": "{$PG.INTERVAL.FAST}",
+      "value_type": "FLOAT",
+      "units": "ms",
+      "description": "Mean execution time across all statements.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "statements"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "params": "sum(//pg.pgss.exec_ms.rate,#1)/(sum(//pg.pgss.calls.rate,#1)+0.000001)"
+     }
+    ],
+    "discovery_rules": [
+     {
+      "uuid": "255f3c10b2944b5ebe19a582d4c51c01",
+      "name": "PostgreSQL: Database discovery",
+      "type": "DEPENDENT",
+      "key": "pg.db.discovery",
+      "delay": "0",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+      },
+      "lifetime": "7d",
+      "description": "Connectable, non-template databases.",
+      "lld_macro_paths": [
+       {
+        "lld_macro": "{#DBNAME}",
+        "path": "$.datname"
+       }
+      ],
+      "item_prototypes": [
+       {
+        "uuid": "1b43fb5cc8c04129981de43e98eb06ea",
+        "name": "DB {#DBNAME}: Size",
+        "type": "DEPENDENT",
+        "key": "pg.db.size[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "B",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "capacity"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].size_bytes.first()"
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "4cd0276c946a4d10bebf84e78a537e60",
+        "name": "DB {#DBNAME}: Connections",
+        "type": "DEPENDENT",
+        "key": "pg.db.backends[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "connections"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].numbackends.first()"
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "dabd5ec1eb154a4b993046b53b662a7f",
+        "name": "DB {#DBNAME}: Commits",
+        "type": "DEPENDENT",
+        "key": "pg.db.commit.rate[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "/s",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "transactions"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].xact_commit.first()"
+          ]
+         },
+         {
+          "type": "CHANGE_PER_SECOND",
+          "parameters": [
+           ""
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "c4c207d28e6040f0b55b6fa0d0def8fd",
+        "name": "DB {#DBNAME}: Rollbacks",
+        "type": "DEPENDENT",
+        "key": "pg.db.rollback.rate[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "/s",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "transactions"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].xact_rollback.first()"
+          ]
+         },
+         {
+          "type": "CHANGE_PER_SECOND",
+          "parameters": [
+           ""
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "b28bc46597d1486b89dd3e26a8d7f6fd",
+        "name": "DB {#DBNAME}: Blocks read",
+        "type": "DEPENDENT",
+        "key": "pg.db.blks_read.rate[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "/s",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "cache"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].blks_read.first()"
+          ]
+         },
+         {
+          "type": "CHANGE_PER_SECOND",
+          "parameters": [
+           ""
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "3c6a42d08e1e453bbbe8338358158036",
+        "name": "DB {#DBNAME}: Blocks hit",
+        "type": "DEPENDENT",
+        "key": "pg.db.blks_hit.rate[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "/s",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "cache"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].blks_hit.first()"
+          ]
+         },
+         {
+          "type": "CHANGE_PER_SECOND",
+          "parameters": [
+           ""
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "96173875bf6747a5bf62dafb00376773",
+        "name": "DB {#DBNAME}: Tuples returned",
+        "type": "DEPENDENT",
+        "key": "pg.db.tup_returned.rate[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "/s",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "transactions"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].tup_returned.first()"
+          ]
+         },
+         {
+          "type": "CHANGE_PER_SECOND",
+          "parameters": [
+           ""
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "b0ebd7c560784bfc897b5bcb3f0947b1",
+        "name": "DB {#DBNAME}: Tuples fetched",
+        "type": "DEPENDENT",
+        "key": "pg.db.tup_fetched.rate[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "/s",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "transactions"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].tup_fetched.first()"
+          ]
+         },
+         {
+          "type": "CHANGE_PER_SECOND",
+          "parameters": [
+           ""
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "cabdeb6d65424ec3aedbe7525689abda",
+        "name": "DB {#DBNAME}: Tuples inserted",
+        "type": "DEPENDENT",
+        "key": "pg.db.tup_inserted.rate[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "/s",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "transactions"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].tup_inserted.first()"
+          ]
+         },
+         {
+          "type": "CHANGE_PER_SECOND",
+          "parameters": [
+           ""
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "aefb1043f8484e689b0ee011de57d322",
+        "name": "DB {#DBNAME}: Tuples updated",
+        "type": "DEPENDENT",
+        "key": "pg.db.tup_updated.rate[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "/s",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "transactions"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].tup_updated.first()"
+          ]
+         },
+         {
+          "type": "CHANGE_PER_SECOND",
+          "parameters": [
+           ""
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "f9c114c31836438189f0dd8a3181db07",
+        "name": "DB {#DBNAME}: Tuples deleted",
+        "type": "DEPENDENT",
+        "key": "pg.db.tup_deleted.rate[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "/s",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "transactions"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].tup_deleted.first()"
+          ]
+         },
+         {
+          "type": "CHANGE_PER_SECOND",
+          "parameters": [
+           ""
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "37208b87c78d49a4a458790b4afc0ca3",
+        "name": "DB {#DBNAME}: Temp bytes written",
+        "type": "DEPENDENT",
+        "key": "pg.db.temp_bytes.rate[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "Bps",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "transactions"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].temp_bytes.first()"
+          ]
+         },
+         {
+          "type": "CHANGE_PER_SECOND",
+          "parameters": [
+           ""
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "91fab09136a3458584de404263e215b5",
+        "name": "DB {#DBNAME}: Deadlocks",
+        "type": "DEPENDENT",
+        "key": "pg.db.deadlocks.rate[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "/s",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "locks"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].deadlocks.first()"
+          ]
+         },
+         {
+          "type": "CHANGE_PER_SECOND",
+          "parameters": [
+           ""
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "348c551d03d740d59dd3c2b7bfcb4015",
+        "name": "DB {#DBNAME}: Oldest XID age",
+        "type": "DEPENDENT",
+        "key": "pg.db.xid_age[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "",
+        "description": "age(datfrozenxid).",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "vacuum"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].xid_age.first()"
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "cdc7b9947f854ebcaedb04aa32cabf66",
+        "name": "DB {#DBNAME}: XID age % of wraparound",
+        "type": "DEPENDENT",
+        "key": "pg.db.xid_age_pct[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "%",
+        "description": "Transaction ID wraparound protection: at 100% PostgreSQL stops accepting writes.",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "vacuum"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].xid_age_pct.first()"
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "615ef3b3f7654fa8a795de2fbe6b0fc8",
+        "name": "DB {#DBNAME}: MultiXact age % of wraparound",
+        "type": "DEPENDENT",
+        "key": "pg.db.mxid_age_pct[{#DBNAME}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "%",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "vacuum"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_databases]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.datname=='{#DBNAME}')].mxid_age_pct.first()"
+          ]
+         }
+        ]
+       }
+      ],
+      "trigger_prototypes": [
+       {
+        "uuid": "9d807b5260a74b1e899166f2eb7b7d9a",
+        "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pg.db.xid_age_pct[{#DBNAME}])>{$PG.XID.DISASTER}",
+        "name": "PostgreSQL: DB {#DBNAME} XID age above {$PG.XID.DISASTER}% of wraparound on {HOST.NAME}",
+        "priority": "DISASTER",
+        "description": "Run an emergency VACUUM FREEZE NOW. At 100% the database refuses writes.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ]
+       },
+       {
+        "uuid": "a1656db875c94888ba18785e34dd2041",
+        "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pg.db.xid_age_pct[{#DBNAME}])>{$PG.XID.HIGH}",
+        "name": "PostgreSQL: DB {#DBNAME} XID age above {$PG.XID.HIGH}% of wraparound on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "Autovacuum freeze is not keeping up (long transactions? slots? prepared xacts?).",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ]
+       },
+       {
+        "uuid": "6a3a5f002adc4b3c80f3f378f3e8fe27",
+        "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pg.db.xid_age_pct[{#DBNAME}])>{$PG.XID.WARN}",
+        "name": "PostgreSQL: DB {#DBNAME} XID age above {$PG.XID.WARN}% of wraparound on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ]
+       },
+       {
+        "uuid": "0308713dd0724cd09c04d171114a4a31",
+        "expression": "last(/PostgreSQL Enterprise by Zabbix agent 2/pg.db.mxid_age_pct[{#DBNAME}])>{$PG.XID.HIGH}",
+        "name": "PostgreSQL: DB {#DBNAME} MultiXact age above {$PG.XID.HIGH}% of wraparound on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ]
+       }
+      ],
+      "graph_prototypes": [
+       {
+        "uuid": "75dd176b49b7408e8e098a9546864e1e",
+        "name": "PG DB {#DBNAME}: Size",
+        "type": "NORMAL",
+        "graph_items": [
+         {
+          "sortorder": "0",
+          "color": "0072B2",
+          "item": {
+           "host": "PostgreSQL Enterprise by Zabbix agent 2",
+           "key": "pg.db.size[{#DBNAME}]"
+          }
+         }
+        ]
+       },
+       {
+        "uuid": "0621e39af2b846ddb86db61dfd74d8be",
+        "name": "PG DB {#DBNAME}: Transactions",
+        "type": "STACKED",
+        "graph_items": [
+         {
+          "sortorder": "0",
+          "color": "009E73",
+          "item": {
+           "host": "PostgreSQL Enterprise by Zabbix agent 2",
+           "key": "pg.db.commit.rate[{#DBNAME}]"
+          }
+         },
+         {
+          "sortorder": "1",
+          "color": "D55E00",
+          "item": {
+           "host": "PostgreSQL Enterprise by Zabbix agent 2",
+           "key": "pg.db.rollback.rate[{#DBNAME}]"
+          }
+         }
+        ]
+       },
+       {
+        "uuid": "a326e994af814a1587cd09c05548c4ff",
+        "name": "PG DB {#DBNAME}: Tuple operations",
+        "type": "NORMAL",
+        "graph_items": [
+         {
+          "sortorder": "0",
+          "color": "009E73",
+          "item": {
+           "host": "PostgreSQL Enterprise by Zabbix agent 2",
+           "key": "pg.db.tup_inserted.rate[{#DBNAME}]"
+          }
+         },
+         {
+          "sortorder": "1",
+          "color": "E69F00",
+          "item": {
+           "host": "PostgreSQL Enterprise by Zabbix agent 2",
+           "key": "pg.db.tup_updated.rate[{#DBNAME}]"
+          }
+         },
+         {
+          "sortorder": "2",
+          "color": "D55E00",
+          "item": {
+           "host": "PostgreSQL Enterprise by Zabbix agent 2",
+           "key": "pg.db.tup_deleted.rate[{#DBNAME}]"
+          }
+         },
+         {
+          "sortorder": "3",
+          "color": "0072B2",
+          "item": {
+           "host": "PostgreSQL Enterprise by Zabbix agent 2",
+           "key": "pg.db.tup_fetched.rate[{#DBNAME}]"
+          }
+         }
+        ]
+       },
+       {
+        "uuid": "6679c50106db431699c0fcc75c276e3c",
+        "name": "PG DB {#DBNAME}: Wraparound age %",
+        "type": "NORMAL",
+        "graph_items": [
+         {
+          "sortorder": "0",
+          "color": "D55E00",
+          "item": {
+           "host": "PostgreSQL Enterprise by Zabbix agent 2",
+           "key": "pg.db.xid_age_pct[{#DBNAME}]"
+          }
+         },
+         {
+          "sortorder": "1",
+          "color": "E69F00",
+          "item": {
+           "host": "PostgreSQL Enterprise by Zabbix agent 2",
+           "key": "pg.db.mxid_age_pct[{#DBNAME}]"
+          }
+         }
+        ],
+        "ymin_type_1": "FIXED",
+        "yaxismin": "0"
+       }
+      ]
+     },
+     {
+      "uuid": "45057c6d06aa4128973654fb2ac52064",
+      "name": "PostgreSQL: Standby discovery",
+      "type": "DEPENDENT",
+      "key": "pg.repl.discovery",
+      "delay": "0",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_replication]"
+      },
+      "lifetime": "7d",
+      "description": "Standbys connected to this primary (pg_stat_replication). Empty on replicas.",
+      "lld_macro_paths": [
+       {
+        "lld_macro": "{#STANDBY}",
+        "path": "$.standby"
+       }
+      ],
+      "item_prototypes": [
+       {
+        "uuid": "ad62845281a14453b9c14b82ab973acd",
+        "name": "Standby {#STANDBY}: Streaming",
+        "type": "DEPENDENT",
+        "key": "pg.repl.streaming[{#STANDBY}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "replication"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_replication]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.standby=='{#STANDBY}')].is_streaming.first()"
+          ]
+         }
+        ],
+        "valuemap": {
+         "name": "PostgreSQL replication state"
+        }
+       },
+       {
+        "uuid": "676a961e9e0c4fb3ae4c78be94d76f45",
+        "name": "Standby {#STANDBY}: Replay lag (time)",
+        "type": "DEPENDENT",
+        "key": "pg.repl.replay_lag_s[{#STANDBY}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "s",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "replication"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_replication]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.standby=='{#STANDBY}')].replay_lag_s.first()"
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "60d967b50d0b414f865da5fafd8393e6",
+        "name": "Standby {#STANDBY}: Write lag (time)",
+        "type": "DEPENDENT",
+        "key": "pg.repl.write_lag_s[{#STANDBY}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "s",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "replication"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_replication]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.standby=='{#STANDBY}')].write_lag_s.first()"
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "f401f646f2d64a86b701dd6f0cdd0b65",
+        "name": "Standby {#STANDBY}: Flush lag (time)",
+        "type": "DEPENDENT",
+        "key": "pg.repl.flush_lag_s[{#STANDBY}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "s",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "replication"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_replication]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.standby=='{#STANDBY}')].flush_lag_s.first()"
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "a69fc69458854b61b36aab532d19c8b8",
+        "name": "Standby {#STANDBY}: Replay lag (bytes)",
+        "type": "DEPENDENT",
+        "key": "pg.repl.replay_lag_b[{#STANDBY}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "B",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "replication"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_replication]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.standby=='{#STANDBY}')].replay_lag_bytes.first()"
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "9ba3dca6f6f74988bf25b59dd1d32288",
+        "name": "Standby {#STANDBY}: Unsent WAL (bytes)",
+        "type": "DEPENDENT",
+        "key": "pg.repl.sent_lag_b[{#STANDBY}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "B",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "replication"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_replication]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.standby=='{#STANDBY}')].sent_lag_bytes.first()"
+          ]
+         }
+        ]
+       }
+      ],
+      "trigger_prototypes": [
+       {
+        "uuid": "9a61784a4c90417993180512abe63055",
+        "expression": "max(/PostgreSQL Enterprise by Zabbix agent 2/pg.repl.streaming[{#STANDBY}],3m)=0",
+        "name": "PostgreSQL: Standby {#STANDBY} is not streaming on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ],
+        "manual_close": "YES"
+       },
+       {
+        "uuid": "81ec710da6f54ec4a620c779d6cdc05d",
+        "expression": "min(/PostgreSQL Enterprise by Zabbix agent 2/pg.repl.replay_lag_s[{#STANDBY}],5m)>{$PG.REPL.LAG.WARN}",
+        "name": "PostgreSQL: Standby {#STANDBY} replay lag > {$PG.REPL.LAG.WARN}s on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ],
+        "manual_close": "YES"
+       }
+      ],
+      "graph_prototypes": [
+       {
+        "uuid": "6e5ab6522ccd4f269a5eb8448c567b43",
+        "name": "PG standby {#STANDBY}: Lag (seconds)",
+        "type": "NORMAL",
+        "graph_items": [
+         {
+          "sortorder": "0",
+          "color": "0072B2",
+          "item": {
+           "host": "PostgreSQL Enterprise by Zabbix agent 2",
+           "key": "pg.repl.replay_lag_s[{#STANDBY}]"
+          }
+         },
+         {
+          "sortorder": "1",
+          "color": "E69F00",
+          "item": {
+           "host": "PostgreSQL Enterprise by Zabbix agent 2",
+           "key": "pg.repl.flush_lag_s[{#STANDBY}]"
+          }
+         },
+         {
+          "sortorder": "2",
+          "color": "009E73",
+          "item": {
+           "host": "PostgreSQL Enterprise by Zabbix agent 2",
+           "key": "pg.repl.write_lag_s[{#STANDBY}]"
+          }
+         }
+        ]
+       },
+       {
+        "uuid": "09d32536f46847ea8ae548b86450ad27",
+        "name": "PG standby {#STANDBY}: Lag (bytes)",
+        "type": "NORMAL",
+        "graph_items": [
+         {
+          "sortorder": "0",
+          "color": "0072B2",
+          "item": {
+           "host": "PostgreSQL Enterprise by Zabbix agent 2",
+           "key": "pg.repl.replay_lag_b[{#STANDBY}]"
+          }
+         },
+         {
+          "sortorder": "1",
+          "color": "E69F00",
+          "item": {
+           "host": "PostgreSQL Enterprise by Zabbix agent 2",
+           "key": "pg.repl.sent_lag_b[{#STANDBY}]"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "f6672c0b97794af5b8ea22c52ad7d63d",
+      "name": "PostgreSQL: Replication slot discovery",
+      "type": "DEPENDENT",
+      "key": "pg.slot.discovery",
+      "delay": "0",
+      "master_item": {
+       "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_slots]"
+      },
+      "lifetime": "7d",
+      "description": "Physical and logical slots.",
+      "lld_macro_paths": [
+       {
+        "lld_macro": "{#SLOT}",
+        "path": "$.slot_name"
+       }
+      ],
+      "item_prototypes": [
+       {
+        "uuid": "f249b36f845f4a3a86b1ce3990191855",
+        "name": "Slot {#SLOT}: Active",
+        "type": "DEPENDENT",
+        "key": "pg.slot.active[{#SLOT}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "replication"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_slots]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.slot_name=='{#SLOT}')].active.first()"
+          ]
+         }
+        ],
+        "valuemap": {
+         "name": "PostgreSQL yes/no"
+        }
+       },
+       {
+        "uuid": "60395ddad94c4e819a9e2d9febcb27a2",
+        "name": "Slot {#SLOT}: Retained WAL",
+        "type": "DEPENDENT",
+        "key": "pg.slot.retained[{#SLOT}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "B",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "replication"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_slots]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.slot_name=='{#SLOT}')].retained_bytes.first()"
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "4df248fb1884427cb494d60e2e165aaf",
+        "name": "Slot {#SLOT}: WAL status",
+        "type": "DEPENDENT",
+        "key": "pg.slot.status[{#SLOT}]",
+        "delay": "0",
+        "value_type": "CHAR",
+        "units": "",
+        "description": "reserved / extended / unreserved / lost (PG13+).",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "replication"
+         }
+        ],
+        "trends": "0",
+        "history": "31d",
+        "master_item": {
+         "key": "pgsql.custom.query[\"{$PG.URI}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",pg_slots]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.slot_name=='{#SLOT}')].wal_status.first()"
+          ]
+         }
+        ]
+       }
+      ],
+      "trigger_prototypes": [
+       {
+        "uuid": "c413e05f294348c190a608b09669b71c",
+        "expression": "max(/PostgreSQL Enterprise by Zabbix agent 2/pg.slot.active[{#SLOT}],30m)=0",
+        "name": "PostgreSQL: Slot {#SLOT} is inactive on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Inactive slots keep WAL forever.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "postgresql"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ],
+        "manual_close": "YES"
+       }
+      ],
+      "graph_prototypes": [
+       {
+        "uuid": "66f59ac5af2849beb399f37c11e761a7",
+        "name": "PG slot {#SLOT}: Retained WAL",
+        "type": "NORMAL",
+        "graph_items": [
+         {
+          "sortorder": "0",
+          "color": "D55E00",
+          "item": {
+           "host": "PostgreSQL Enterprise by Zabbix agent 2",
+           "key": "pg.slot.retained[{#SLOT}]"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "macros": [
+     {
+      "macro": "{$PG.URI}",
+      "description": "Connection URI of the instance (tcp://host:port or unix:///path). Override per host.",
+      "value": "tcp://localhost:5432"
+     },
+     {
+      "macro": "{$PG.USER}",
+      "description": "Monitoring role (see postgres/monitoring-setup.sql).",
+      "value": "zbx_monitor"
+     },
+     {
+      "macro": "{$PG.PASSWORD}",
+      "description": "Monitoring role password. SECRET macro - set it per host or in a global macro.",
+      "type": "SECRET_TEXT"
+     },
+     {
+      "macro": "{$PG.DATABASE}",
+      "description": "Database used for instance-level queries.",
+      "value": "postgres"
+     },
+     {
+      "macro": "{$PG.TABLES.DB}",
+      "description": "Database inspected for table-level vacuum health. Set to your main application DB.",
+      "value": "postgres"
+     },
+     {
+      "macro": "{$PG.INTERVAL.FAST}",
+      "description": "Poll interval for session / replication / WAL data.",
+      "value": "1m"
+     },
+     {
+      "macro": "{$PG.INTERVAL.SLOW}",
+      "description": "Poll interval for database sizes, XID age, table stats, pg_stat_statements top.",
+      "value": "5m"
+     },
+     {
+      "macro": "{$PG.CONN.WARN}",
+      "description": "Connection usage % - warning.",
+      "value": "80"
+     },
+     {
+      "macro": "{$PG.CONN.HIGH}",
+      "description": "Connection usage % - high.",
+      "value": "90"
+     },
+     {
+      "macro": "{$PG.IDLE_TX.MAX}",
+      "description": "Seconds a session may stay 'idle in transaction'.",
+      "value": "300"
+     },
+     {
+      "macro": "{$PG.LONGQ.MAX}",
+      "description": "Seconds a single query may run before alerting.",
+      "value": "1800"
+     },
+     {
+      "macro": "{$PG.LONGXACT.MAX}",
+      "description": "Seconds a transaction may stay open before alerting.",
+      "value": "3600"
+     },
+     {
+      "macro": "{$PG.BLOCKED.WARN}",
+      "description": "Blocked sessions (for 5m) - warning.",
+      "value": "1"
+     },
+     {
+      "macro": "{$PG.BLOCKED.HIGH}",
+      "description": "Blocked sessions (for 3m) - high.",
+      "value": "10"
+     },
+     {
+      "macro": "{$PG.CACHE.HIT.MIN}",
+      "description": "Minimum buffer cache hit ratio %.",
+      "value": "90"
+     },
+     {
+      "macro": "{$PG.CACHE.MINREADS}",
+      "description": "Cache-hit alert only when disk reads exceed this many blocks/s.",
+      "value": "100"
+     },
+     {
+      "macro": "{$PG.ROLLBACK.PCT}",
+      "description": "Rollback ratio % alert threshold.",
+      "value": "30"
+     },
+     {
+      "macro": "{$PG.ROLLBACK.MINTPS}",
+      "description": "Rollback alert only above this TPS.",
+      "value": "20"
+     },
+     {
+      "macro": "{$PG.REPL.LAG.WARN}",
+      "description": "Replication lag seconds - warning.",
+      "value": "30"
+     },
+     {
+      "macro": "{$PG.REPL.LAG.HIGH}",
+      "description": "Replication lag seconds - high.",
+      "value": "300"
+     },
+     {
+      "macro": "{$PG.REPL.LAG.BYTES}",
+      "description": "Replication lag bytes (256 MiB) - warning.",
+      "value": "268435456"
+     },
+     {
+      "macro": "{$PG.REPL.EXPECTED}",
+      "description": "Number of standbys expected on a primary. 0 disables the check. Set per host.",
+      "value": "0"
+     },
+     {
+      "macro": "{$PG.SLOT.RETAINED.WARN}",
+      "description": "WAL retained by a slot (bytes, 5 GiB) - warning.",
+      "value": "5368709120"
+     },
+     {
+      "macro": "{$PG.SLOT.RETAINED.HIGH}",
+      "description": "WAL retained by a slot (bytes, 20 GiB) - high.",
+      "value": "21474836480"
+     },
+     {
+      "macro": "{$PG.WALDIR.WARN}",
+      "description": "Size of pg_wal (bytes, 20 GiB) - warning.",
+      "value": "21474836480"
+     },
+     {
+      "macro": "{$PG.XID.WARN}",
+      "description": "Transaction-ID age % of wraparound limit - warning.",
+      "value": "40"
+     },
+     {
+      "macro": "{$PG.XID.HIGH}",
+      "description": "Transaction-ID age % - high.",
+      "value": "60"
+     },
+     {
+      "macro": "{$PG.XID.DISASTER}",
+      "description": "Transaction-ID age % - disaster (database will stop accepting writes near 100%).",
+      "value": "80"
+     },
+     {
+      "macro": "{$PG.CKPT.REQ.PCT}",
+      "description": "% of checkpoints that were requested (not timed) - warning.",
+      "value": "70"
+     },
+     {
+      "macro": "{$PG.PREPARED.MAX}",
+      "description": "Seconds a prepared transaction may exist.",
+      "value": "3600"
+     },
+     {
+      "macro": "{$PG.DEAD.MIN}",
+      "description": "Dead tuples in the worst table before the vacuum alert is considered.",
+      "value": "100000"
+     },
+     {
+      "macro": "{$PG.DEAD.PCT}",
+      "description": "Dead tuple % of worst table - warning.",
+      "value": "20"
+     },
+     {
+      "macro": "{$PG.TEMP.BYTES.MAX}",
+      "description": "Temp file write rate (bytes/s, 50 MiB/s) - info.",
+      "value": "52428800"
+     }
+    ],
+    "valuemaps": [
+     {
+      "uuid": "541358ef012443c991038f0ed7ab3b5d",
+      "name": "PostgreSQL ping",
+      "mappings": [
+       {
+        "value": "0",
+        "newvalue": "Down"
+       },
+       {
+        "value": "1",
+        "newvalue": "Up"
+       }
+      ]
+     },
+     {
+      "uuid": "c52b78723bd24312805371e5a3de4ad4",
+      "name": "PostgreSQL role",
+      "mappings": [
+       {
+        "value": "0",
+        "newvalue": "Primary"
+       },
+       {
+        "value": "1",
+        "newvalue": "Replica"
+       }
+      ]
+     },
+     {
+      "uuid": "e9eb265c90364d278059fbc6221843c5",
+      "name": "PostgreSQL yes/no",
+      "mappings": [
+       {
+        "value": "0",
+        "newvalue": "No"
+       },
+       {
+        "value": "1",
+        "newvalue": "Yes"
+       }
+      ]
+     },
+     {
+      "uuid": "e257f7b4a3db4ae393b617de75d5c3cc",
+      "name": "PostgreSQL replication state",
+      "mappings": [
+       {
+        "value": "0",
+        "newvalue": "Not streaming"
+       },
+       {
+        "value": "1",
+        "newvalue": "Streaming"
+       }
+      ]
+     }
+    ],
+    "dashboards": []
+   }
+  ],
+  "graphs": [
+   {
+    "uuid": "899a028050624aa9aa5a6f1a111b504e",
+    "name": "PG: Connections by state",
+    "type": "STACKED",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "009E73",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.conn.active"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "56B4E9",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.conn.idle"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "E69F00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.conn.idle_tx"
+      }
+     },
+     {
+      "sortorder": "3",
+      "color": "D55E00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.conn.idle_tx_aborted"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "d22fca7445e84947b7f6848f01caa73a",
+    "name": "PG: Connection usage %",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.conn_used_pct"
+      }
+     }
+    ],
+    "ymin_type_1": "FIXED",
+    "yaxismin": "0",
+    "ymax_type_1": "FIXED",
+    "yaxismax": "100"
+   },
+   {
+    "uuid": "251d6a479b6749268ffa1fc73e4680a1",
+    "name": "PG: Transactions per second",
+    "type": "STACKED",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "009E73",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.xact_commit.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "D55E00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.xact_rollback.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "4f4519b1ce7c450ab49c91088f36f473",
+    "name": "PG: Tuple operations per second",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "56B4E9",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.tup_returned.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.tup_fetched.rate"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "009E73",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.tup_inserted.rate"
+      }
+     },
+     {
+      "sortorder": "3",
+      "color": "E69F00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.tup_updated.rate"
+      }
+     },
+     {
+      "sortorder": "4",
+      "color": "D55E00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.tup_deleted.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "3c3ff9fec3f745a189d199c37b5df1d1",
+    "name": "PG: Cache hit ratio %",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.cache.hit.pct"
+      }
+     }
+    ],
+    "ymin_type_1": "FIXED",
+    "yaxismin": "0",
+    "ymax_type_1": "FIXED",
+    "yaxismax": "100"
+   },
+   {
+    "uuid": "3b4ec95806c4487aad70b42f65a63c58",
+    "name": "PG: Block reads vs cache hits",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "009E73",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.blks_hit.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "D55E00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.blks_read.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "6f7c8fe83ba1436fa5d9c14cff9b09a6",
+    "name": "PG: Wait events (active sessions)",
+    "type": "STACKED",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "D55E00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.wait.lock"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "E69F00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.wait.lwlock"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.wait.io"
+      }
+     },
+     {
+      "sortorder": "3",
+      "color": "CC79A7",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.wait.ipc"
+      }
+     },
+     {
+      "sortorder": "4",
+      "color": "56B4E9",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.wait.client"
+      }
+     },
+     {
+      "sortorder": "5",
+      "color": "F0E442",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.wait.bufferpin"
+      }
+     },
+     {
+      "sortorder": "6",
+      "color": "999999",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.wait.other"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "3e953809533f42f29f193ff269f51fd3",
+    "name": "PG: Locks and blocking",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "D55E00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.blocked_sessions"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "E69F00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.locks.waiting"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.locks.access_excl"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "794563f4730e4b6484f8c3854a90cbaf",
+    "name": "PG: Longest query / transaction / idle-in-tx",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.longest_query_s"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "E69F00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.longest_xact_s"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "D55E00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.longest_idle_tx_s"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "3b58496eb6b2457eb31c5b84e28a2f1b",
+    "name": "PG: Deadlocks and recovery conflicts",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "D55E00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.deadlocks.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "E69F00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.conflicts.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "f65a8477d0734a6db436b47c57b95f3e",
+    "name": "PG: WAL generation rate",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.wal_generated.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "E69F00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.wal_fpi.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "b6fe2a1bfa62405b9fd1875982f5c7c0",
+    "name": "PG: WAL directory size",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.wal_dir_bytes"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "538ab7747b1a4afaa5cd224f1f2a1bd0",
+    "name": "PG: Checkpoints",
+    "type": "STACKED",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "009E73",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.ckpt_timed.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "D55E00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.ckpt_req.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "42af0c87ad2545da9cb58c23dc74e16a",
+    "name": "PG: Checkpoint write / sync time",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.ckpt_write_ms.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "E69F00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.ckpt_sync_ms.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "ad560a94220d4e2f994074618c460271",
+    "name": "PG: Background writer",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "009E73",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.bgw_clean.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.bgw_alloc.rate"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "D55E00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.bgw_maxwritten.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "f65943c4e1fa4c57b171b900df0dbef3",
+    "name": "PG: WAL archiver",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "009E73",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.archived.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "D55E00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.archived_failed.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "84eea55d44bb40c9b2249169c78d339d",
+    "name": "PG: Replication lag (seconds)",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.repl_max_replay_s"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "E69F00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.replica_lag_s"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "009E73",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.repl_lag_effective"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "34e8d11eac754f4785eb21da087b3209",
+    "name": "PG: Replication lag (bytes)",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.repl_max_replay_bytes"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "E69F00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.replica_apply_gap_bytes"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "D55E00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.slots.max_retained"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "e72d59409da44b81a70c3306de7a1386",
+    "name": "PG: Standbys and slots",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "009E73",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.repl_count"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.slots.total"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "D55E00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.slots.inactive"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "f42c4391ad1b4734855bd8237de62192",
+    "name": "PG: Temp file writes",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "E69F00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.temp_bytes.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.temp_files.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "f667311010aa4a8aa3e5da86ac0f3c4a",
+    "name": "PG: Autovacuum workers",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.autovac.workers"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "999999",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.autovac.max_workers"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "9ff4b8912c3340178327bd5fafd5148b",
+    "name": "PG: Statements - calls and avg time",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.pgss.calls.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "E69F00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.pgss.avg_ms"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "43d53b46b483471f914dd801c5b01da3",
+    "name": "PG: Statements - execution time",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.pgss.exec_ms.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "aacc0b1b9ffe4d2ea7b1198d3b6854fc",
+    "name": "PG: Rollback ratio %",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "D55E00",
+      "item": {
+       "host": "PostgreSQL Enterprise by Zabbix agent 2",
+       "key": "pg.rollback.pct"
+      }
+     }
+    ],
+    "ymin_type_1": "FIXED",
+    "yaxismin": "0",
+    "ymax_type_1": "FIXED",
+    "yaxismax": "100"
+   }
+  ]
+ }
+}
