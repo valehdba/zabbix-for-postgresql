@@ -1,0 +1,153 @@
+name: zbx-pg-lab
+
+x-pg-common: &pg-common
+  restart: unless-stopped
+  networks: [lab]
+  environment: &pg-env
+    POSTGRES_PASSWORD: ${PG_SUPERUSER_PASSWORD}
+    PG_MONITOR_PASSWORD: ${PG_MONITOR_PASSWORD}
+    PG_REPL_PASSWORD: ${PG_REPL_PASSWORD}
+
+services:
+  # ---------------------------------------------------------------- Zabbix stack
+  zbx-db:
+    image: postgres:16
+    restart: unless-stopped
+    networks: [lab]
+    environment:
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: ${ZBX_DB_PASSWORD}
+      POSTGRES_DB: zabbix
+    volumes: [zbx-db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zabbix -d zabbix"]
+      interval: 5s
+      retries: 20
+
+  zbx-server:
+    image: zabbix/zabbix-server-pgsql:ubuntu-${ZBX_VERSION}
+    restart: unless-stopped
+    networks: [lab]
+    depends_on:
+      zbx-db: {condition: service_healthy}
+    environment:
+      DB_SERVER_HOST: zbx-db
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: ${ZBX_DB_PASSWORD}
+      POSTGRES_DB: zabbix
+      ZBX_CACHESIZE: 64M
+      ZBX_STARTPOLLERS: 10
+
+  zbx-web:
+    image: zabbix/zabbix-web-nginx-pgsql:ubuntu-${ZBX_VERSION}
+    restart: unless-stopped
+    networks: [lab]
+    depends_on: [zbx-server]
+    ports: ["8080:8080"]
+    environment:
+      ZBX_SERVER_HOST: zbx-server
+      DB_SERVER_HOST: zbx-db
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: ${ZBX_DB_PASSWORD}
+      POSTGRES_DB: zabbix
+      PHP_TZ: Asia/Baku
+
+  # Agent 2 with the PostgreSQL plugin + our custom queries (same layout as prod)
+  zbx-agent:
+    image: zabbix/zabbix-agent2:ubuntu-${ZBX_VERSION}
+    restart: unless-stopped
+    networks: [lab]
+    depends_on: [zbx-server]
+    hostname: zbx-agent
+    environment:
+      ZBX_HOSTNAME: zbx-agent
+      ZBX_SERVER_HOST: zbx-server
+      ZBX_PASSIVE_ALLOW: "true"
+    volumes:
+      - ../agent/zabbix_agent2.d/postgresql-custom.conf:/etc/zabbix/zabbix_agent2.d/plugins.d/zz-postgresql-custom.conf:ro
+      - ../agent/queries:/etc/zabbix/postgresql/queries:ro
+
+  # ---------------------------------------------------------------- PostgreSQL targets
+  # one-shot: make the WAL archive volume writable for the postgres user (uid 999)
+  pg-archive-init:
+    image: postgres:16
+    user: root
+    restart: "no"
+    networks: [lab]
+    entrypoint: ["sh", "-c", "chown 999:999 /archive && chmod 700 /archive"]
+    volumes: [pg-archive:/archive]
+
+  pg-primary:
+    <<: *pg-common
+    image: postgres:16
+    depends_on:
+      pg-archive-init: {condition: service_completed_successfully}
+    command: >
+      postgres -c shared_preload_libraries=pg_stat_statements
+      -c track_io_timing=on -c wal_level=replica -c max_wal_senders=10
+      -c max_replication_slots=10 -c log_lock_waits=on -c track_activity_query_size=2048
+      -c max_slot_wal_keep_size=3GB -c max_wal_size=2GB
+      -c archive_mode=on
+      -c archive_command='test ! -f /archive/%f && cp %p /archive/%f && find /archive -type f -mmin +20 -delete'
+      -c max_connections=100
+    ports: ["127.0.0.1:15432:5432"]
+    volumes:
+      - pg-primary-data:/var/lib/postgresql/data
+      - pg-archive:/archive
+      - ./pg/init-primary.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+      - ../postgres/monitoring-setup.sql:/monitoring/monitoring-setup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 30
+
+  pg-replica:
+    <<: *pg-common
+    image: postgres:16
+    depends_on:
+      pg-primary: {condition: service_healthy}
+    ports: ["127.0.0.1:15433:5432"]
+    volumes:
+      - pg-replica-data:/var/lib/postgresql/data
+      - ./pg/start-replica.sh:/start-replica.sh:ro
+    entrypoint: ["/bin/bash", "/start-replica.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 40
+
+  # PG14 = minimum supported version, standalone, no archive, no pg_stat_statements preload
+  pg14:
+    <<: *pg-common
+    image: postgres:14
+    ports: ["127.0.0.1:15434:5432"]
+    volumes:
+      - pg14-data:/var/lib/postgresql/data
+      - ./pg/init-standalone.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+      - ../postgres/monitoring-setup.sql:/monitoring/monitoring-setup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 30
+
+  # Optional workload generator: docker compose --profile load up -d loadgen
+  loadgen:
+    image: postgres:16
+    profiles: ["load"]
+    networks: [lab]
+    depends_on:
+      pg-primary: {condition: service_healthy}
+    environment:
+      PGPASSWORD: ${PG_SUPERUSER_PASSWORD}
+    volumes: [./pg/loadgen.sh:/loadgen.sh:ro]
+    entrypoint: ["/bin/bash", "/loadgen.sh"]
+
+networks:
+  lab: {}
+
+volumes:
+  zbx-db-data: {}
+  pg-primary-data: {}
+  pg-replica-data: {}
+  pg14-data: {}
+  pg-archive: {}
