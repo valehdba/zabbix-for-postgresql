@@ -15,7 +15,7 @@ flowchart LR
   load["loadgen (pgbench)"] -.-> primary
 ```
 
-> The lab uses **one** Agent 2 container for all three databases (different `{$PG.URI}` per host). In production you run
+> The lab uses **one** Agent 2 container for all ten instances (different `{$PG.URI}` per host). In production you run
 > **one agent per DB host** talking to `localhost`.
 
 ## Requirements
@@ -42,7 +42,7 @@ docker compose -f lab/docker-compose.yml exec pg-primary psql -U postgres -c \
 # 4. one command does the rest (idempotent, waits for the Zabbix API):
 #    - rotates the default Admin/zabbix password (new one is in lab/.env: ZBX_ADMIN_NEW_PASSWORD)
 #    - imports zabbix/templates/template_postgresql_enterprise.yaml (incl. the 5 template dashboards)
-#    - creates host group "PostgreSQL servers" and hosts pg-primary, pg-replica, pg14-standalone
+#    - creates host group "PostgreSQL servers" and 10 hosts: pg-primary, pg-replica, pg14-standalone and 7 extra standalone instances (PG15/16/17)
 #      (macros, tags, templates: ours + "Linux by Zabbix agent")
 #    - creates the global dashboard "PostgreSQL Fleet"
 python3 tools/lab_bootstrap.py
@@ -91,7 +91,7 @@ docker compose -f lab/docker-compose.yml down -v     # also delete ALL lab data 
 
 * Passwords in `lab/.env` and secret macros stored in the Zabbix DB — in prod prefer **named sessions** (see runbook step 2.5).
 * `{$VFS.FS.PUSED.MAX.*}` are raised on lab hosts because the agent container sees the Docker VM root filesystem.
-* One agent monitors three databases; `archive_command` copies to a local volume.
+* One agent monitors ten instances; `archive_command` copies to a local volume.
 
 ## Known lab-only behaviours
 

@@ -27,6 +27,13 @@ HOSTS = [  # name, uri, role-tag, expected standbys
     ("pg-primary", "tcp://pg-primary:5432", "primary", "1"),
     ("pg-replica", "tcp://pg-replica:5432", "replica", "0"),
     ("pg14-standalone", "tcp://pg14:5432", "standalone", "0"),
+    ("pg15-orders", "tcp://pg15-orders:5432", "standalone", "0"),
+    ("pg15-users", "tcp://pg15-users:5432", "standalone", "0"),
+    ("pg16-crm", "tcp://pg16-crm:5432", "standalone", "0"),
+    ("pg16-web", "tcp://pg16-web:5432", "standalone", "0"),
+    ("pg17-api", "tcp://pg17-api:5432", "standalone", "0"),
+    ("pg17-events", "tcp://pg17-events:5432", "standalone", "0"),
+    ("pg17-search", "tcp://pg17-search:5432", "standalone", "0"),
 ]
 
 

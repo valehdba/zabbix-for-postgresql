@@ -264,7 +264,6 @@ class Builder:
              honey("Connection usage %", "Connections: Used %", [(0, OK), (80, WARN), (90, BAD)], w=18, h=5, decimals=1),
              honey("Replication lag", "Replication: Lag (effective)", [(0, OK), (30, WARN), (300, BAD)], w=18, h=5, decimals=1),
              honey("Transactions per second", "Transactions: Per second", [(0, "9CC3E6"), (100, "4F8FCC"), (1000, "1F5FA6")], w=18, h=5)],
-            *db_rows,
             [probs],
             [top("Fleet overview", [
                 ("Instance", "PostgreSQL: Ping", {"color": ""}), ("TPS", "Transactions: Per second", {"dec": 0}),
@@ -282,7 +281,13 @@ class Builder:
             [fleet_graph("Database size (all databases)", "DB *: Size"),
              fleet_graph("Commits per second (all databases)", "DB *: Commits")],
         ]
+        # Zabbix limits a dashboard page to 64 rows, so per-instance database honeycombs live on page 2.
         pages = self.layout(rows)
+        pages[0]["name"] = "Fleet"
+        if db_rows:
+            p2 = self.layout(db_rows)[0]
+            p2["name"] = "Databases"
+            pages.append(p2)
         ex = z.call("dashboard.get", {"filter": {"name": ["PostgreSQL Fleet"]}, "output": ["dashboardid"]})
         if ex:
             z.call("dashboard.update", {"dashboardid": ex[0]["dashboardid"], "pages": pages})

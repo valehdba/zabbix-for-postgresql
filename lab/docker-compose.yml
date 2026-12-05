@@ -130,6 +130,91 @@ services:
       interval: 5s
       retries: 30
 
+  # Extra standalone instances (PG15/16/17) so the fleet dashboard shows 10 instances
+  pg15-orders:
+    <<: *pg-common
+    image: postgres:15
+    volumes:
+      - pg15-orders-data:/var/lib/postgresql/data
+      - ./pg/init-standalone.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+      - ../postgres/monitoring-setup.sql:/monitoring/monitoring-setup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 30
+
+  pg15-users:
+    <<: *pg-common
+    image: postgres:15
+    volumes:
+      - pg15-users-data:/var/lib/postgresql/data
+      - ./pg/init-standalone.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+      - ../postgres/monitoring-setup.sql:/monitoring/monitoring-setup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 30
+
+  pg16-crm:
+    <<: *pg-common
+    image: postgres:16
+    volumes:
+      - pg16-crm-data:/var/lib/postgresql/data
+      - ./pg/init-standalone.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+      - ../postgres/monitoring-setup.sql:/monitoring/monitoring-setup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 30
+
+  pg16-web:
+    <<: *pg-common
+    image: postgres:16
+    volumes:
+      - pg16-web-data:/var/lib/postgresql/data
+      - ./pg/init-standalone.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+      - ../postgres/monitoring-setup.sql:/monitoring/monitoring-setup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 30
+
+  pg17-api:
+    <<: *pg-common
+    image: postgres:17
+    volumes:
+      - pg17-api-data:/var/lib/postgresql/data
+      - ./pg/init-standalone.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+      - ../postgres/monitoring-setup.sql:/monitoring/monitoring-setup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 30
+
+  pg17-events:
+    <<: *pg-common
+    image: postgres:17
+    volumes:
+      - pg17-events-data:/var/lib/postgresql/data
+      - ./pg/init-standalone.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+      - ../postgres/monitoring-setup.sql:/monitoring/monitoring-setup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 30
+
+  pg17-search:
+    <<: *pg-common
+    image: postgres:17
+    volumes:
+      - pg17-search-data:/var/lib/postgresql/data
+      - ./pg/init-standalone.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+      - ../postgres/monitoring-setup.sql:/monitoring/monitoring-setup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 30
+
   # Optional workload generator: docker compose --profile load up -d loadgen
   loadgen:
     image: postgres:16
@@ -150,4 +235,11 @@ volumes:
   pg-primary-data: {}
   pg-replica-data: {}
   pg14-data: {}
+  pg15-orders-data: {}
+  pg15-users-data: {}
+  pg16-crm-data: {}
+  pg16-web-data: {}
+  pg17-api-data: {}
+  pg17-events-data: {}
+  pg17-search-data: {}
   pg-archive: {}
