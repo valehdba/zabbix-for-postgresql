@@ -455,6 +455,7 @@ Host → Macros → {$PG.CONN.WARN} = 0           (connection usage is > 0 %  ->
 ```
 
 Expect “PostgreSQL: Connection usage above 0% on \<host\>” and the notification; then **delete the host-level macro** → recovery message.
+Notifications are not configured by the template: set up Telegram delivery first with [09-telegram-alerts.md](09-telegram-alerts.md).
 Never test failover/replica stop on production without a change window.
 
 ### Step 6.3 — Baseline period (first 7 days)

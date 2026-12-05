@@ -72,6 +72,7 @@ Full details: [docs/01-lab-docker.md](docs/01-lab-docker.md).
 | 06 | [Testing & validation](docs/06-testing-and-validation.md) | prove it works: scenarios with expected alerts (verified in the lab) |
 | 07 | [Troubleshooting](docs/07-troubleshooting.md) | fix `ZBX_NOTSUPPORTED`, empty graphs, permissions, … |
 | 08 | [Maintenance & rollback](docs/08-maintenance-and-rollback.md) | upgrade the template, add queries, uninstall cleanly |
+| 09 | [Telegram alerts](docs/09-telegram-alerts.md) | bot setup, severity routing, reminders, test and rollback (`tools/setup_telegram_alerts.py`) |
 
 ## Tested with
 
