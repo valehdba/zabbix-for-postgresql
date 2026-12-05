@@ -245,13 +245,26 @@ class Builder:
 
         probs = {"type": "problems", "name": "PostgreSQL problems", "w": 72, "h": 7,
                  "fields": [F(2, "groupids.0", gid), F(0, "show", 3), F(0, "show_tags", 3), F(1, "tag_priority", "scope"), F(0, "show_opdata", 2)]}
+        # One honeycomb per instance: fewer cells per widget -> bigger hexagons -> labels ("DB crm: Size") are not truncated.
+        hosts = sorted(z.call("host.get", {"groupids": gid, "output": ["hostid", "host"]}), key=lambda h: h["host"])
+        per_row = 3
+        db_rows = []
+        for i in range(0, len(hosts), per_row):
+            chunk = hosts[i:i + per_row]
+            w = 72 // len(chunk) if len(chunk) < per_row else 72 // per_row
+            row = []
+            for h in chunk:
+                hw = honey("Database size: " + h["host"], "DB *: Size", [(0, "9CC3E6"), (1 << 30, "4F8FCC"), (10 << 30, "1F5FA6")],
+                           w=w, h=8, label="{ITEM.NAME}")
+                hw["fields"].append(F(3, "hostids.0", h["hostid"]))
+                row.append(hw)
+            db_rows.append(row)
         rows = [
             [honey("Instance availability", "PostgreSQL: Ping", [(0, BAD), (1, OK)], w=18, h=5),
              honey("Connection usage %", "Connections: Used %", [(0, OK), (80, WARN), (90, BAD)], w=18, h=5, decimals=1),
              honey("Replication lag", "Replication: Lag (effective)", [(0, OK), (30, WARN), (300, BAD)], w=18, h=5, decimals=1),
              honey("Transactions per second", "Transactions: Per second", [(0, "9CC3E6"), (100, "4F8FCC"), (1000, "1F5FA6")], w=18, h=5)],
-            [honey("Database size (every database on every instance)", "DB *: Size", [(0, "9CC3E6"), (1 << 30, "4F8FCC"), (10 << 30, "1F5FA6")],
-                   w=72, h=8, label="{HOST.NAME} / {ITEM.NAME}")],
+            *db_rows,
             [probs],
             [top("Fleet overview", [
                 ("Instance", "PostgreSQL: Ping", {"color": ""}), ("TPS", "Transactions: Per second", {"dec": 0}),
