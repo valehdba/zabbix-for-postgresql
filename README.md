@@ -73,6 +73,7 @@ Full details: [docs/01-lab-docker.md](docs/01-lab-docker.md).
 | 07 | [Troubleshooting](docs/07-troubleshooting.md) | fix `ZBX_NOTSUPPORTED`, empty graphs, permissions, … |
 | 08 | [Maintenance & rollback](docs/08-maintenance-and-rollback.md) | upgrade the template, add queries, uninstall cleanly |
 | 09 | [Telegram alerts](docs/09-telegram-alerts.md) | bot setup, severity routing, reminders, test and rollback (`tools/setup_telegram_alerts.py`) |
+| 10 | [Illustrated step-by-step setup guide](docs/10-illustrated-setup-guide.md) | screenshots for every step on the Zabbix server, PostgreSQL hosts and agent hosts |
 
 ## Tested with
 
