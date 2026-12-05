@@ -210,8 +210,8 @@ class Builder:
         z = self.z
         gid = z.call("hostgroup.get", {"filter": {"name": [GROUP]}})[0]["groupid"]
 
-        def honey(title, pattern, thr, w=24, h=5, decimals=0):
-            f = [F(2, "groupids.0", gid), F(1, "items.0", pattern), F(1, "primary_label", "{HOST.NAME}"), F(0, "secondary_label_decimal_places", decimals),
+        def honey(title, pattern, thr, w=24, h=5, decimals=0, label="{HOST.NAME}"):
+            f = [F(2, "groupids.0", gid), F(1, "items.0", pattern), F(1, "primary_label", label), F(0, "secondary_label_decimal_places", decimals),
                  F(0, "secondary_label_units_show", 1)]
             for i, (v, c) in enumerate(thr):
                 f += [F(1, "thresholds.%d.color" % i, c), F(1, "thresholds.%d.threshold" % i, v)]
@@ -250,6 +250,8 @@ class Builder:
              honey("Connection usage %", "Connections: Used %", [(0, OK), (80, WARN), (90, BAD)], w=18, h=5, decimals=1),
              honey("Replication lag", "Replication: Lag (effective)", [(0, OK), (30, WARN), (300, BAD)], w=18, h=5, decimals=1),
              honey("Transactions per second", "Transactions: Per second", [(0, "9CC3E6"), (100, "4F8FCC"), (1000, "1F5FA6")], w=18, h=5)],
+            [honey("Database size (every database on every instance)", "DB *: Size", [(0, "9CC3E6"), (1 << 30, "4F8FCC"), (10 << 30, "1F5FA6")],
+                   w=72, h=8, label="{HOST.NAME} / {ITEM.NAME}")],
             [probs],
             [top("Fleet overview", [
                 ("Instance", "PostgreSQL: Ping", {"color": ""}), ("TPS", "Transactions: Per second", {"dec": 0}),
@@ -264,6 +266,8 @@ class Builder:
              fleet_graph("Replication lag seconds (all instances)", "Replication: Lag (effective)")],
             [fleet_graph("Blocked sessions (all instances)", "Locks: Blocked sessions"),
              fleet_graph("Cache hit ratio % (all instances)", "Cache: Hit ratio", ymin=0, ymax=100)],
+            [fleet_graph("Database size (all databases)", "DB *: Size"),
+             fleet_graph("Commits per second (all databases)", "DB *: Commits")],
         ]
         pages = self.layout(rows)
         ex = z.call("dashboard.get", {"filter": {"name": ["PostgreSQL Fleet"]}, "output": ["dashboardid"]})
