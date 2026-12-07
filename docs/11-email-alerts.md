@@ -2,7 +2,7 @@
 
 The template raises problems; this guide makes them reach people by **e-mail**. It uses Zabbix's **built-in *Email* media type** (no custom scripts)
 and one script, `tools/setup_email_alerts.py`, that creates everything through the API. A manual (UI-only) path is in §4.
-It follows the same routing model as [09 — Telegram alerts](09-telegram-alerts.md) and can run next to it (they share the user group *PostgreSQL DBA*).
+Screenshots of every UI step: [10 — Illustrated guide, Part G](10-illustrated-setup-guide.md#part-g--alert-delivery-with-e-mail). It follows the same routing model as [09 — Telegram alerts](09-telegram-alerts.md) and can run next to it (they share the user group *PostgreSQL DBA*).
 
 ```mermaid
 flowchart LR

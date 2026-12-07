@@ -76,7 +76,7 @@ Full details: [docs/01-lab-docker.md](docs/01-lab-docker.md).
 | 07 | [Troubleshooting](docs/07-troubleshooting.md) | fix `ZBX_NOTSUPPORTED`, empty graphs, permissions, … |
 | 08 | [Maintenance & rollback](docs/08-maintenance-and-rollback.md) | upgrade the template, add queries, uninstall cleanly |
 | 09 | [Telegram alerts](docs/09-telegram-alerts.md) | bot setup, severity routing, reminders, test and rollback (`tools/setup_telegram_alerts.py`) |
-| 10 | [Illustrated step-by-step setup guide](docs/10-illustrated-setup-guide.md) | screenshots for every step on the Zabbix server, PostgreSQL hosts and agent hosts |
+| 10 | [Illustrated step-by-step setup guide](docs/10-illustrated-setup-guide.md) | screenshots for every step on the Zabbix server, PostgreSQL hosts and agent hosts, plus Telegram / e-mail / SMS delivery (parts F–H) |
 | 11 | [E-mail alerts](docs/11-email-alerts.md) | SMTP setup, severity routing, reminders, test with Mailpit, rollback (`tools/setup_email_alerts.py`) |
 | 12 | [SMS alerts](docs/12-sms-alerts.md) | HTTP SMS gateway webhook (Twilio / generic), High/Disaster paging, test with a fake gateway, rollback (`tools/setup_sms_alerts.py`) |
 

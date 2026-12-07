@@ -81,7 +81,7 @@ Choose `template_postgresql_enterprise.yaml`, keep the default rules (everything
 
 (Use a different name if you prefer — then edit `GROUP` at the top of `tools/build_dashboards.py` and `tools/setup_telegram_alerts.py` before running them.)
 
-### A4. (Only for the scripts in parts E/F) create an API token
+### A4. (Only for the scripts in parts E–H) create an API token
 
 *Users → API tokens → **Create API token*** for a user that may create dashboards/users/actions (Super admin for the Telegram script).
 Copy the token once; export it as `ZBX_TOKEN` on the workstation. Skip this if you do E/F by hand.
@@ -400,7 +400,124 @@ In Zabbix you can follow it under *Monitoring → Problems* and *Reports → Act
 
 ---
 
-## Part G — Final checklist
+## Part G — Alert delivery with e-mail
+
+Background, SMTP provider table and troubleshooting: [11 — E-mail alerts](11-email-alerts.md). The script `tools/setup_email_alerts.py` does steps G2–G5 for you.
+Runs next to Telegram (Part F): both use the same user group *PostgreSQL DBA* (F3 — create it once).
+The screenshots come from the lab with the **Mailpit** test server (`docker compose -f lab/docker-compose.yml --profile notify up -d mailpit`, inbox at <http://localhost:8025>);
+in production you enter your real SMTP server instead.
+
+### G1. Prepare the SMTP side
+
+You need an SMTP server the **Zabbix server** can reach (`nc -vz smtp.example.com 587` from that host), a sender address that server accepts, and — for most providers — a user name and an **app password**.
+Ports: `587` = STARTTLS, `465` = SSL/TLS, `25` = plain relay. Details per provider: [11 §1](11-email-alerts.md#1-prepare-the-smtp-side-10-min).
+
+### G2. Configure and test the Email media type
+
+*Alerts → Media types* → **Email** (built-in, disabled by default) → fill *SMTP server*, *port*, *Email* (the From address), *SMTP helo*, *Connection security*, *Authentication* (username + password if the server needs it) and tick **Enabled**.
+(Lab: server `mailpit`, port `1025`, security **None**, authentication **None**.)
+
+![Email media type](img/manual/24-email-media-type.png)
+
+Then **Test** in the media type list → enter your address in *Send to* → **Test**. Expect the green *Media type test successful.* Fix this first — every later failure is routing, not SMTP.
+
+![Media type test](img/manual/25-email-media-test.png)
+
+### G3. Notification user with the Email media
+
+*Users → Users → Create*: `pg-dba-email`, member of **PostgreSQL DBA** (see F3), any strong password (the user never logs in). *Media* tab → **Add** → type **Email**, *Send to* = the recipient address(es), *When active* `1-7,00:00-24:00`, tick the severities.
+(An existing person can simply get an extra Email media instead.) Optional second user `pg-dba-email-critical` with severities *High* + *Disaster* for the on-call mailbox.
+
+![User media](img/manual/26-email-user-media.png)
+
+### G4. Actions (routing)
+
+*Alerts → Actions → Trigger actions*: **Email - Warning/Average** (severity ≥ Warning and ≤ Average → `pg-dba-email`) and **Email - High/Disaster** (severity ≥ High → `pg-dba-email-critical`).
+Both have the condition *Host group equals PostgreSQL servers*.
+
+![Actions list](img/manual/27-email-sms-actions-list.png)
+
+Open **High/Disaster**, tab *Operations*: *Default operation step duration* **30m**, operation *Steps 1–0* = repeat every 30 minutes until acknowledged (operation condition *Event acknowledged = No*);
+*Recovery operations* and *Update operations*: **Notify all involved**.
+
+![Action operations](img/manual/28-email-action-operations.png)
+
+### G5. Test the full chain
+
+On one host set the macros `{$PG.CONN.HIGH}` = `0` (High → on-call mailbox) and `{$PG.CONN.WARN}` = `0` (Warning → DBA mailbox); within about 1½ minutes the mails arrive. Delete the macros → **[RESOLVED]** mails arrive
+(the Warning problem only appears after the High one is gone, because the Warning trigger depends on the High trigger).
+
+![Mailpit](img/manual/29-mailpit-message.png)
+
+*Reports → Action log* shows every attempt with its recipient, text and status — **Sent** (or the SMTP error text on failure):
+
+![Action log](img/manual/30-action-log-email-sms.png)
+
+Troubleshooting table (auth, TLS, relay denied, spam) and the lab/production differences: [11 §3](11-email-alerts.md#3-test-it). Rollback: `python3 tools/setup_email_alerts.py --rollback`.
+
+---
+
+## Part H — Alert delivery with SMS
+
+Background, gateway options (HTTP API / GSM modem / e-mail-to-SMS) and troubleshooting: [12 — SMS alerts](12-sms-alerts.md). The script `tools/setup_sms_alerts.py` does steps H2–H5 for you.
+SMS is meant for **High/Disaster only** (cost, wake-up value): one SMS on problem, one on recovery.
+Zabbix has no SMS service of its own — you need an SMS **gateway with an HTTP API** (Twilio, an operator/aggregator, …). The screenshots use the lab's fake gateway
+(`docker compose -f lab/docker-compose.yml --profile notify up -d sms-mock`) that only records what it receives.
+
+### H1. Gateway data
+
+Collect from the provider: endpoint URL, credentials (account id + token, or one bearer token), the allowed sender (`from`) and the recipient format — international, e.g. `+994501234567`.
+Check that the **Zabbix server** can reach the endpoint over HTTPS.
+
+### H2. Store the credentials as global macros
+
+*Administration → Macros*: `{$SMS.TOKEN}` with value type **Secret text** (the value is masked and never shown again) and `{$SMS.USER}` (account id; empty for bearer-token gateways).
+
+![Global macros](img/manual/31-sms-global-macros.png)
+
+### H3. Create the webhook media type
+
+*Alerts → Media types → Create media type* — *Name* `PostgreSQL SMS (HTTP gateway)`, *Type* **Webhook**, *Timeout* 15s. Parameters:
+
+| Name | Value |
+|---|---|
+| `provider` | `generic` or `twilio` |
+| `url` | gateway URL (leave empty for Twilio) |
+| `user` / `token` | `{$SMS.USER}` / `{$SMS.TOKEN}` |
+| `from` | sender id or number |
+| `to` / `message` | `{ALERT.SENDTO}` / `{ALERT.MESSAGE}` |
+| `http_proxy` | empty, or `http://proxy:3128` |
+
+*Script*: paste the one from `tools/setup_sms_alerts.py` (constant `SCRIPT`; it trims the text to 160 ASCII characters and raises an error on any non-2xx answer).
+*Message templates*: *Problem* `PROBLEM [{EVENT.SEVERITY}] {EVENT.NAME} since {EVENT.TIME}`, *Problem recovery* `RESOLVED {EVENT.NAME} after {EVENT.DURATION}`.
+
+![SMS media type](img/manual/32-sms-media-type.png)
+
+Use **Test** in the media type list with a real number first (expect the result `OK 200`; a gateway error is shown verbatim).
+
+### H4. Notification user and action
+
+*Users → Users → Create*: `pg-dba-sms`, group **PostgreSQL DBA**, *Media* → type *PostgreSQL SMS (HTTP gateway)*, *Send to* `+994…`, severities **High** and **Disaster** only.
+
+![SMS user media](img/manual/33-sms-user-media.png)
+
+*Alerts → Actions → Trigger actions → Create*: **PostgreSQL: SMS - High/Disaster** — conditions *Host group equals PostgreSQL servers* and *Trigger severity ≥ High* (list: [G4](#g4-actions-routing));
+operation *Send message* to `pg-dba-sms`; *Recovery operations* **Notify all involved**; leave *Update operations* empty (no SMS for acknowledgements).
+
+![SMS action operations](img/manual/34-sms-action-operations.png)
+
+### H5. Test the full chain
+
+Set `{$PG.CONN.HIGH}` = `0` on one host: the SMS arrives within about 1½ minutes (Warning problems send **no** SMS); delete the macro → the `RESOLVED …` SMS arrives.
+The lab's fake gateway page lists what it received; the Action log (screenshot in G5) shows the same messages with status **Sent**.
+
+![Fake SMS gateway](img/manual/35-sms-mock-gateway.png)
+
+Troubleshooting (HTTP 401/403, sender rejected, no connection, provider-side filtering), adapting the payload to another operator, and the GSM-modem alternative: [12](12-sms-alerts.md). Rollback: `python3 tools/setup_sms_alerts.py --rollback`.
+
+---
+
+## Part I — Final checklist
 
 | ✔ | Check |
 |---|---|
@@ -410,6 +527,8 @@ In Zabbix you can follow it under *Monitoring → Problems* and *Reports → Act
 | ☐ | ZBX icon green, **0 unsupported items** after 5 min (D3) |
 | ☐ | Host dashboards show data; *PostgreSQL Fleet* shows all instances (E) |
 | ☐ | Telegram message received for the synthetic test and for the recovery (F6) |
+| ☐ | E-mail: media type *Test* succeeds (G2); problem and recovery mails received for the synthetic test (G5) |
+| ☐ | SMS (if used): media type *Test* with a real number succeeds (H3); SMS received for a synthetic *High* alert and for the recovery (H5) |
 | ☐ | Baseline period: watch *Monitoring → Problems* for a week and tune thresholds ([04](04-triggers-and-tuning.md)) |
 
 **Rolling back** (any part): [02 — Appendix A](02-prod-runbook.md#appendix-a--whole-rollout-rollback-remove-everything) and [08](08-maintenance-and-rollback.md).

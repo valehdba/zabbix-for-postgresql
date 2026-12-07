@@ -3,7 +3,7 @@
 SMS is the channel for **"wake somebody up"** problems, so this setup is deliberately narrow: only **High and Disaster** (configurable), short ASCII text, one SMS on
 problem and one on recovery. It uses a **webhook media type** that talks HTTP to an SMS gateway, created by `tools/setup_sms_alerts.py`.
 A manual (UI-only) path is in §4; the alternatives (GSM modem, script, e-mail-to-SMS) are in §6.
-It can run next to [09 — Telegram](09-telegram-alerts.md) and [11 — E-mail](11-email-alerts.md) (they share the user group *PostgreSQL DBA*).
+Screenshots of every UI step: [10 — Illustrated guide, Part H](10-illustrated-setup-guide.md#part-h--alert-delivery-with-sms). It can run next to [09 — Telegram](09-telegram-alerts.md) and [11 — E-mail](11-email-alerts.md) (they share the user group *PostgreSQL DBA*).
 
 ```mermaid
 flowchart LR
