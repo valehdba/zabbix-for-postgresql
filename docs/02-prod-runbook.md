@@ -420,7 +420,7 @@ python3 tools/build_dashboards.py --only global
 
 Details and routing recipes: [04](04-triggers-and-tuning.md). Minimum viable setup:
 
-1. *Alerts → Media types*: make sure one works (Email/Telegram/Slack/Webhook) and your user has media configured.
+1. *Alerts → Media types*: make sure one works (Email/Telegram/Slack/Webhook) and your user has media configured — ready-made, scripted setups: [Telegram](09-telegram-alerts.md), [e-mail](11-email-alerts.md), [SMS](12-sms-alerts.md).
 2. *Alerts → Actions → Trigger actions → Create action* — name **PostgreSQL – notify DBA**
    * Conditions: **Tag name `service` equals/`Tag value` `postgresql`** (all triggers of the template carry `service=postgresql`) **and** *Trigger severity ≥ Warning*.
    * Operations: send to the DBA user group. Recovery operations: notify. Update operations: optional.
@@ -455,7 +455,7 @@ Host → Macros → {$PG.CONN.WARN} = 0           (connection usage is > 0 %  ->
 ```
 
 Expect “PostgreSQL: Connection usage above 0% on \<host\>” and the notification; then **delete the host-level macro** → recovery message.
-Notifications are not configured by the template: set up Telegram delivery first with [09-telegram-alerts.md](09-telegram-alerts.md).
+Notifications are not configured by the template: set up delivery first — [Telegram](09-telegram-alerts.md), [e-mail](11-email-alerts.md) and/or [SMS](12-sms-alerts.md) (each has a script and a manual UI path).
 Never test failover/replica stop on production without a change window.
 
 ### Step 6.3 — Baseline period (first 7 days)

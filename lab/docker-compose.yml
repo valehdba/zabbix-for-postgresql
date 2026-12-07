@@ -227,6 +227,27 @@ services:
     volumes: [./pg/loadgen.sh:/loadgen.sh:ro]
     entrypoint: ["/bin/bash", "/loadgen.sh"]
 
+  # Notification test sinks: docker compose --profile notify up -d mailpit sms-mock
+  # Mailpit = SMTP catcher (UI http://localhost:8025, SMTP mailpit:1025 inside the lab network, no auth/TLS)
+  mailpit:
+    image: axllent/mailpit:latest
+    profiles: ["notify"]
+    restart: unless-stopped
+    networks: [lab]
+    ports: ["127.0.0.1:8025:8025"]
+
+  # Fake SMS gateway (never sends anything): POST http://sms-mock:8081/send, list http://localhost:8081/messages
+  sms-mock:
+    image: python:3.12-alpine
+    profiles: ["notify"]
+    restart: unless-stopped
+    networks: [lab]
+    ports: ["127.0.0.1:8081:8081"]
+    environment:
+      SMS_MOCK_TOKEN: ${SMS_MOCK_TOKEN:-lab-sms-token}
+    volumes: [./sms-mock/server.py:/server.py:ro]
+    command: ["python", "/server.py", "8081"]
+
 networks:
   lab: {}
 

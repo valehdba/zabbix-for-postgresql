@@ -43,7 +43,10 @@ It uses only `pg_stat_*` views and system catalogs (no third-party exporters), o
 │   ├── build_dashboards.py       template dashboards + global "PostgreSQL Fleet" dashboard
 │   ├── export_template.py        exports the validated YAML from a running Zabbix
 │   ├── lab_bootstrap.py          creates lab hosts
-│   └── show_problems.py          lists active PostgreSQL problems
+│   ├── show_problems.py          lists active PostgreSQL problems
+│   ├── setup_telegram_alerts.py  Telegram delivery (docs/09)
+│   ├── setup_email_alerts.py     e-mail delivery via the built-in Email media type (docs/11)
+│   └── setup_sms_alerts.py       SMS delivery via a webhook to an HTTP SMS gateway (docs/12)
 └── lab/                          Docker test environment (Zabbix 7.0 + PG16 primary/replica + PG14)
 ```
 
@@ -74,6 +77,8 @@ Full details: [docs/01-lab-docker.md](docs/01-lab-docker.md).
 | 08 | [Maintenance & rollback](docs/08-maintenance-and-rollback.md) | upgrade the template, add queries, uninstall cleanly |
 | 09 | [Telegram alerts](docs/09-telegram-alerts.md) | bot setup, severity routing, reminders, test and rollback (`tools/setup_telegram_alerts.py`) |
 | 10 | [Illustrated step-by-step setup guide](docs/10-illustrated-setup-guide.md) | screenshots for every step on the Zabbix server, PostgreSQL hosts and agent hosts |
+| 11 | [E-mail alerts](docs/11-email-alerts.md) | SMTP setup, severity routing, reminders, test with Mailpit, rollback (`tools/setup_email_alerts.py`) |
+| 12 | [SMS alerts](docs/12-sms-alerts.md) | HTTP SMS gateway webhook (Twilio / generic), High/Disaster paging, test with a fake gateway, rollback (`tools/setup_sms_alerts.py`) |
 
 ## Tested with
 

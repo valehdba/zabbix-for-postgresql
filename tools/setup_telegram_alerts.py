@@ -145,7 +145,7 @@ def ensure_group(z: Zabbix, p: Plan) -> str:
 def ensure_user(z: Zabbix, p: Plan, name: str, chat: str, ugid: str, mtid: str, sev: int) -> str:
     u = get_one(z, "user.get", {"username": [name]})
     medias = [{"mediatypeid": mtid, "sendto": [chat], "active": 0, "severity": sev, "period": "1-7,00:00-24:00"}]
-    p.say("user %r: %s (chat %s, severity mask %d)" % (name, "update" if u else "create", chat, sev))
+    p.say("user %r: %s (send to %s, severity mask %d)" % (name, "update" if u else "create", chat, sev))
     if p.dry:
         return u["userid"] if u else "dry"
     if u:
@@ -185,6 +185,22 @@ def ensure_action(z: Zabbix, p: Plan, body: dict) -> None:
         z.call("action.create", body)
 
 
+def delete_group_if_unused(z: Zabbix, p: Plan, own: tuple) -> None:
+    """Delete user group UGROUP unless users of another channel (e-mail, SMS) still belong to it.
+
+    `own` = usernames this channel is removing (matters in --dry-run, where nothing has been deleted yet)."""
+    ug = get_one(z, "usergroup.get", {"name": [UGROUP]}, selectUsers=["userid", "username"])
+    if not ug:
+        return
+    left = [u["username"] for u in ug["users"] if u["username"] not in own]
+    if left:
+        p.say("keep user group %r (still used by: %s)" % (UGROUP, ", ".join(left)))
+        return
+    p.say("delete user group %r" % UGROUP)
+    if not p.dry:
+        z.call("usergroup.delete", [ug["usrgrpid"]])
+
+
 def rollback(z: Zabbix, p: Plan) -> None:
     for n in (ACT_WARN, ACT_CRIT):
         a = get_one(z, "action.get", {"name": [n]})
@@ -198,11 +214,7 @@ def rollback(z: Zabbix, p: Plan) -> None:
             p.say("delete user %r" % n)
             if not p.dry:
                 z.call("user.delete", [u["userid"]])
-    ug = get_one(z, "usergroup.get", {"name": [UGROUP]})
-    if ug:
-        p.say("delete user group %r" % UGROUP)
-        if not p.dry:
-            z.call("usergroup.delete", [ug["usrgrpid"]])
+    delete_group_if_unused(z, p, (USER, USER_CRIT))
     set_media_type(z, p, media_type_id(z), None)
 
 

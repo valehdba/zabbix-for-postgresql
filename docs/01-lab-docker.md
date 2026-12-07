@@ -21,7 +21,7 @@ flowchart LR
 ## Requirements
 
 Docker with Compose v2, ~4 GB free **inside the Docker VM disk**, Python 3.9+ on the host (stdlib only).
-Ports used on the host: `8080` (Zabbix UI), `15432/15433/15434` (PG, bound to 127.0.0.1).
+Ports used on the host: `8080` (Zabbix UI), `15432/15433/15434` (PG, bound to 127.0.0.1); optional `8025` (Mailpit UI) and `8081` (fake SMS gateway), also 127.0.0.1 only.
 
 ## Steps
 
@@ -52,6 +52,9 @@ docker compose -f lab/docker-compose.yml --profile load up -d loadgen
 ```
 
 Open <http://localhost:8080> — user `Admin`, password = `ZBX_ADMIN_NEW_PASSWORD` in `lab/.env`.
+
+Optional notification sinks (nothing leaves your machine): `docker compose -f lab/docker-compose.yml --profile notify up -d mailpit sms-mock`
+— Mailpit catches e-mail (<http://localhost:8025>), `sms-mock` is a fake SMS gateway (<http://localhost:8081>). See [11](11-email-alerts.md) §6 and [12](12-sms-alerts.md) §5.
 
 * **Dashboards → PostgreSQL Fleet** — global view.
 * **Monitoring → Hosts → pg-primary → Dashboards** — the five `PG:` dashboards.
