@@ -529,6 +529,7 @@ Troubleshooting (HTTP 401/403, sender rejected, no connection, provider-side fil
 | ☐ | Telegram message received for the synthetic test and for the recovery (F6) |
 | ☐ | E-mail: media type *Test* succeeds (G2); problem and recovery mails received for the synthetic test (G5) |
 | ☐ | SMS (if used): media type *Test* with a real number succeeds (H3); SMS received for a synthetic *High* alert and for the recovery (H5) |
+| ☐ | `python3 tools/check_monitoring.py` ends with 0 FAIL (it checks D3, the required metrics, macros and the notification route in one go) |
 | ☐ | Baseline period: watch *Monitoring → Problems* for a week and tune thresholds ([04](04-triggers-and-tuning.md)) |
 
 **Rolling back** (any part): [02 — Appendix A](02-prod-runbook.md#appendix-a--whole-rollout-rollback-remove-everything) and [08](08-maintenance-and-rollback.md).

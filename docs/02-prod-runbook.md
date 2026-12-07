@@ -435,6 +435,8 @@ Details and routing recipes: [04](04-triggers-and-tuning.md). Minimum viable set
 
 ### Step 6.1 — Checklist
 
+Quick automated version of most items below: `python3 tools/check_monitoring.py` (read-only; see [06 §6](06-testing-and-validation.md#6-how-to-repeat-the-validation-yourself)). Exit code 0 = no FAIL.
+
 - [ ] ZBX availability icon green on every host
 - [ ] *Not supported* items = 0 on every host (after 10 min)
 - [ ] `PG: Overview` shows version, role, uptime, connections, TPS

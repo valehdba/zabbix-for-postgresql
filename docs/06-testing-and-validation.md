@@ -92,6 +92,32 @@ python3 tools/show_problems.py          # repeat every minute
 cd lab && ./scenarios.sh clean && ./scenarios.sh slot-drop
 ```
 
+### Automated check of the whole setup (read-only, production-safe)
+
+```bash
+export ZBX_URL=https://zabbix.example.com ZBX_TOKEN=<API token>        # or ZBX_USER / ZBX_PASSWORD
+python3 tools/check_monitoring.py                    # all hosts of group "PostgreSQL servers" + notification routes
+python3 tools/check_monitoring.py --host pgprod01    # one host
+python3 tools/check_monitoring.py --json --strict    # for cron / CI: exit 1 on FAIL or WARN
+```
+
+It only reads through the Zabbix API and prints PASS / WARN / FAIL per check; exit code `0` = no FAIL, `1` = FAIL (or WARN with `--strict`), `2` = could not run.
+
+| Check | FAIL when | WARN when |
+|---|---|---|
+| host / agent interface | host disabled, interface not available | |
+| templates | PostgreSQL template not linked | Linux (OS) template not linked |
+| unsupported items | any `pg*` item unsupported (message shows the first error) | non-PostgreSQL items unsupported (e.g. NIC speed on virtual interfaces in Docker) |
+| discovery rules | a rule is in error state | no databases / XID metrics discovered |
+| `pgsql.ping` | returns anything but 1 | |
+| required metrics (27 keys on a primary, 25 on a replica; role detected from `pg.is_replica`) | key missing or no value yet | value older than `--max-age` (900 s); `pg.tables.top_dead` empty (no user tables in `{$PG.TABLES.DB}`) |
+| `{$PG.REPL.EXPECTED}` | fewer standbys connected than expected | standbys are connected but the macro is 0 (standby-loss trigger can never fire) |
+| triggers | no PostgreSQL triggers on the host | triggers disabled by hand (triggers of vanished databases/slots are ignored) |
+| active problems | | a High/Disaster problem is open |
+| global | no host in the group; **no enabled notification route** (action → user → enabled media → enabled media type) | no PostgreSQL dashboards; Email media type still points to `localhost` |
+
+Run it after every rollout (runbook Step 6.1), after changing macros or notification settings, and from cron for a daily health report.
+
 Production-safe subset: only the **synthetic macro test** (runbook Step 6.2) and read-only checks. Never run `scenarios.sh` against production.
 
 ## 7. Known limitations (honest list)

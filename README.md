@@ -44,6 +44,7 @@ It uses only `pg_stat_*` views and system catalogs (no third-party exporters), o
 │   ├── export_template.py        exports the validated YAML from a running Zabbix
 │   ├── lab_bootstrap.py          creates lab hosts
 │   ├── show_problems.py          lists active PostgreSQL problems
+│   ├── check_monitoring.py       read-only health check: metrics present/fresh, no unsupported items, notification routes (docs/06 §6)
 │   ├── setup_telegram_alerts.py  Telegram delivery (docs/09)
 │   ├── setup_email_alerts.py     e-mail delivery via the built-in Email media type (docs/11)
 │   └── setup_sms_alerts.py       SMS delivery via a webhook to an HTTP SMS gateway (docs/12)
