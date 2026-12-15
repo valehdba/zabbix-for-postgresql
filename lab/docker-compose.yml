@@ -248,6 +248,48 @@ services:
     volumes: [./sms-mock/server.py:/server.py:ro]
     command: ["python", "/server.py", "8081"]
 
+  # ---------------------------------------------------------------- Oracle targets (profile "oracle")
+  # docker compose --profile oracle up -d --build
+  # Agent 2 with Oracle Instant Client + the Oracle custom queries (same layout as prod)
+  zbx-agent-oracle:
+    build:
+      context: ./oracle-agent
+      args: {ZBX_VERSION: "${ZBX_VERSION}"}
+    profiles: ["oracle"]
+    restart: unless-stopped
+    networks: [lab]
+    depends_on: [zbx-server]
+    hostname: zbx-agent-oracle
+    environment:
+      ZBX_HOSTNAME: zbx-agent-oracle
+      ZBX_SERVER_HOST: zbx-server
+      ZBX_PASSIVE_ALLOW: "true"
+    volumes:
+      - ../agent/oracle/zabbix_agent2.d/oracle-custom.conf:/etc/zabbix/zabbix_agent2.d/plugins.d/zz-oracle-custom.conf:ro
+      - ../agent/oracle/queries:/etc/zabbix/oracle/queries:ro
+
+  # Oracle Database 23ai Free (PDB FREEPDB1). First start takes 1-3 minutes.
+  # Deliberately NO named volume for /opt/oracle/oradata: Docker would copy the ~3 GB pre-built database from the image into it
+  # (doubling the disk use). The lab database is disposable and lives in the container layer (only changed blocks are stored).
+  ora-free:
+    image: gvenzl/oracle-free:23-slim-faststart
+    profiles: ["oracle"]
+    restart: unless-stopped
+    networks: [lab]
+    environment:
+      ORACLE_PASSWORD: ${ORA_SYS_PASSWORD}
+      ORA_MONITOR_PASSWORD: ${ORA_MONITOR_PASSWORD}
+    ports: ["127.0.0.1:11521:1521"]
+    volumes:
+      - ./oracle/init-monitoring.sh:/container-entrypoint-initdb.d/10-init.sh:ro
+      - ./oracle/loadgen.sh:/loadgen.sh:ro
+      - ../oracle/monitoring-setup.sql:/monitoring/monitoring-setup.sql:ro
+    shm_size: 1g
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      retries: 60
+
 networks:
   lab: {}
 
