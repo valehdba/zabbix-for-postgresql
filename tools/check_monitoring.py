@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify that PostgreSQL monitoring in Zabbix is complete and healthy (read-only, uses the Zabbix API only).
 
-Per host in the host group "PostgreSQL servers" (or --host):
+Per host in the host group "PostgreSQL servers" (or --host; use --db oracle for the "Oracle servers" group):
   * host enabled, agent interface reachable, PostgreSQL + Linux templates linked
   * no unsupported (enabled) items, no failing discovery rules
   * the required metrics exist, are enabled and have a FRESH value (--max-age, default 900 s)
@@ -20,6 +20,7 @@ Usage:
   check_monitoring.py --host pg-primary    one host
   check_monitoring.py --json               machine-readable (for cron / CI)
   check_monitoring.py --strict             WARN also gives exit code 1
+  check_monitoring.py --db oracle          same checks for the Oracle template / host group "Oracle servers"
 """
 from __future__ import annotations
 
@@ -147,11 +148,114 @@ def check_host(z: Zabbix, rep: Report, host: dict, max_age: int, now: int) -> No
         add("PASS", "active problems", "none")
 
 
-def check_global(z: Zabbix, rep: Report, group: str, hosts: list) -> None:
+# ---------------------------------------------------------------------------- Oracle profile
+ORA_TEMPLATE = "Oracle Enterprise by Zabbix agent 2"
+ORA_COMMON = ["oracle.ping*", "ora.version", "ora.status", "ora.uptime", "ora.role", "ora.open_mode", "ora.archivelog",
+              "ora.sess.user", "ora.sess.active", "ora.sess.blocked", "ora.sess.used_pct", "ora.proc.used_pct", "ora.sess.longest_tx_s",
+              "ora.commits.rate", "ora.tps", "ora.cache.hit.pct", "ora.db_time.rate", "ora.logical_reads.rate", "ora.redo_size.rate",
+              "ora.pga.alloc", "ora.sga.total", "ora.fra.used_pct", "ora.redo.unarchived", "ora.redo.switches_1h", "ora.archive.dest_errors",
+              "ora.dg.apply_lag_s", "ora.obj.invalid_app", "ora.jobs.broken", "ora.monitor.pw_days_left",
+              "ora.alert.internal", "ora.alert.total"]
+ORA_BACKUP = ["ora.backup.db_age_s", "ora.backup.arch_age_s", "ora.backup.failed_24h"]
+ORA_DISCOVERED = [("ora.ts.used_pct[", "tablespaces (capacity metrics)"), ("ora.wait.time.rate[", "wait classes")]
+
+
+def check_host_oracle(z: Zabbix, rep: Report, host: dict, max_age: int, now: int) -> None:
+    name = host["host"]
+    add = lambda st, chk, det="": rep.add(name, st, chk, det)  # noqa: E731
+
+    add("PASS" if host["status"] == "0" else "FAIL", "host enabled")
+    avail = [i["available"] for i in host["interfaces"]]
+    add("PASS" if "1" in avail else "FAIL", "agent interface available",
+        "" if "1" in avail else "; ".join(i.get("error", "") for i in host["interfaces"] if i.get("error"))[:160] or "not yet polled / unreachable")
+    tpl = {t["host"] for t in host["parentTemplates"]}
+    add("PASS" if ORA_TEMPLATE in tpl else "FAIL", "Oracle template linked", "" if ORA_TEMPLATE in tpl else "link '%s'" % ORA_TEMPLATE)
+    add("PASS" if OS_TEMPLATE in tpl else "WARN", "OS template linked (CPU / RAM / disk space)", "" if OS_TEMPLATE in tpl else "link '%s'" % OS_TEMPLATE)
+
+    items = z.call("item.get", {"hostids": host["hostid"], "output": ["key_", "name", "state", "status", "lastclock", "lastvalue", "error"]})
+    enabled = [i for i in items if i["status"] == "0"]
+    bykey = {i["key_"]: i for i in enabled}
+    unsupported = [i for i in enabled if i["state"] == "1"]
+    isora = lambda i: i["key_"].startswith("ora")  # noqa: E731
+    bad = [i for i in unsupported if isora(i)]
+    other = [i for i in unsupported if not isora(i)]
+    if bad:
+        add("FAIL", "no unsupported Oracle items", "%d unsupported, e.g. %s: %s" % (len(bad), bad[0]["key_"], (bad[0]["error"] or "")[:110]))
+    else:
+        add("PASS", "no unsupported Oracle items", "%d items enabled" % len(enabled))
+    if other:
+        add("WARN", "no unsupported OS/other items", "%d, e.g. %s (not Oracle metrics)" % (len(other), other[0]["key_"][:70]))
+    lld = z.call("discoveryrule.get", {"hostids": host["hostid"], "output": ["key_", "state", "error"], "filter": {"status": 0}})
+    badl = [d for d in lld if d["state"] == "1"]
+    add("FAIL" if badl else "PASS", "discovery rules healthy", "; ".join("%s: %s" % (d["key_"], d["error"][:80]) for d in badl[:2]) if badl else "%d rules" % len(lld))
+
+    ping = match(bykey, "oracle.ping*")
+    if ping and ping[0]["lastvalue"] != "":
+        add("PASS" if ping[0]["lastvalue"] == "1" else "FAIL", "Oracle reachable (oracle.ping)", "" if ping[0]["lastvalue"] == "1" else "returned %s" % ping[0]["lastvalue"])
+
+    macros = {m["macro"]: m.get("value", "") for m in host["macros"]}
+    # backup keys only have to deliver data (an RMAN-less estate may legitimately show -1), they are required to exist always
+    required = ORA_COMMON + ORA_BACKUP
+    missing, nodata, stale = [], [], []
+    for key in required:
+        found = match(bykey, key)
+        if not found:
+            missing.append(key)
+            continue
+        it = found[0]
+        if not it["lastclock"] or it["lastclock"] == "0":
+            nodata.append(key)
+        elif now - int(it["lastclock"]) > max_age:
+            stale.append("%s (%ds)" % (key, now - int(it["lastclock"])))
+    add("FAIL" if missing else "PASS", "required metrics exist (%d keys)" % len(required), ", ".join(missing[:6]))
+    add("FAIL" if nodata else "PASS", "required metrics have data", ", ".join(nodata[:6]))
+    add("WARN" if stale else "PASS", "required metrics are fresh (< %ds)" % max_age, ", ".join(stale[:4]))
+    for prefix, label in ORA_DISCOVERED:
+        n = sum(1 for k in bykey if k.startswith(prefix))
+        add("PASS" if n else "WARN", "discovered %s" % label, "%d items" % n)
+
+    arch = (bykey.get("ora.archivelog") or {}).get("lastvalue")
+    if arch == "0" and macros.get("{$ORA.ARCHIVELOG.EXPECTED}", "1") == "1":
+        add("WARN", "{$ORA.ARCHIVELOG.EXPECTED} matches reality", "database is in NOARCHIVELOG but ARCHIVELOG is expected: the NOARCHIVELOG trigger is firing (set the macro to 0 for dev/test)")
+    else:
+        add("PASS", "{$ORA.ARCHIVELOG.EXPECTED} matches reality", "archivelog=%s expected=%s" % (arch or "?", macros.get("{$ORA.ARCHIVELOG.EXPECTED}", "1")))
+    dests = int((bykey.get("ora.dg.standby_dests") or {}).get("lastvalue") or 0)
+    exp = macros.get("{$ORA.DG.EXPECTED}", "0")
+    if dests > 0 and exp in ("0", ""):
+        add("WARN", "{$ORA.DG.EXPECTED} matches reality", "%d standby destination(s) active but expected=0: the 'no standby destination' trigger can never fire" % dests)
+    elif exp not in ("0", ""):
+        add("PASS" if dests > 0 else "FAIL", "{$ORA.DG.EXPECTED} matches reality", "%d standby destination(s), expected %s" % (dests, exp))
+    else:
+        add("PASS", "{$ORA.DG.EXPECTED} matches reality", "no standby destinations, expected=0")
+    if macros.get("{$ORA.BACKUP.CHECK}", "1") == "1":
+        age = float((bykey.get("ora.backup.db_age_s") or {}).get("lastvalue") or -1)
+        add("PASS" if age >= 0 else "WARN", "RMAN backup history present", "last successful DB backup %ds ago" % age if age >= 0 else
+            "no backup in V$RMAN_BACKUP_JOB_DETAILS: the backup trigger is firing (set {$ORA.BACKUP.CHECK}=0 if backups are not taken with RMAN)")
+    days = float((bykey.get("ora.monitor.pw_days_left") or {}).get("lastvalue") or 9999)
+    add("PASS" if days > 14 else "WARN", "monitoring account password not about to expire", "%d days left" % days if days < 9999 else "does not expire")
+
+    trig = z.call("trigger.get", {"hostids": host["hostid"], "output": ["status", "priority", "value", "state", "flags"], "templated": False,
+                                  "tags": [{"tag": "service", "value": "oracle", "operator": 1}]})
+    off = [t for t in trig if t["status"] == "1" and t["flags"] == "0"]
+    add("FAIL" if not trig else ("WARN" if off else "PASS"), "Oracle triggers present and enabled",
+        "no Oracle triggers on host" if not trig else "%d total, %d manually/unexpectedly disabled" % (len(trig), len(off)))
+    firing = [t for t in trig if t["value"] == "1" and t["status"] == "0"]
+    if firing:
+        by = {}
+        for t in firing:
+            by[SEV[t["priority"]]] = by.get(SEV[t["priority"]], 0) + 1
+        hi = any(int(t["priority"]) >= 4 for t in firing)
+        add("WARN" if hi else "PASS", "active problems", ", ".join("%s %d" % kv for kv in by.items()))
+    else:
+        add("PASS", "active problems", "none")
+
+
+def check_global(z: Zabbix, rep: Report, group: str, hosts: list, db: str = "postgresql") -> None:
     g = "global"
     rep.add(g, "PASS" if hosts else "FAIL", "hosts in group '%s'" % group, "%d hosts" % len(hosts))
-    dash = z.call("dashboard.get", {"output": ["name"], "search": {"name": "PostgreSQL"}})
-    rep.add(g, "PASS" if dash else "WARN", "PostgreSQL dashboards exist", ", ".join(sorted(d["name"] for d in dash))[:100])
+    label = "Oracle" if db == "oracle" else "PostgreSQL"
+    dash = z.call("dashboard.get", {"output": ["name"], "search": {"name": label}})
+    rep.add(g, "PASS" if dash else "WARN", "%s dashboards exist" % label, ", ".join(sorted(d["name"] for d in dash))[:100])
 
     mts = {m["mediatypeid"]: m for m in z.call("mediatype.get", {"output": ["name", "type", "status"]})}
     users = {u["userid"]: u for u in z.call("user.get", {"output": ["username"], "selectMedias": ["mediatypeid", "active", "sendto"], "selectUsrgrps": ["usrgrpid"]})}
@@ -185,12 +289,15 @@ def check_global(z: Zabbix, rep: Report, group: str, hosts: list) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--host", action="append", help="check only this host (repeatable)")
-    ap.add_argument("--group", default="PostgreSQL servers")
+    ap.add_argument("--db", choices=["postgresql", "oracle"], default="postgresql", help="which monitoring profile to verify (default postgresql)")
+    ap.add_argument("--group", default=None, help='host group (default: "PostgreSQL servers" or "Oracle servers" depending on --db)')
     ap.add_argument("--max-age", type=int, default=900, help="seconds after which a value counts as stale (default 900)")
     ap.add_argument("--skip-notify", action="store_true", help="skip the global notification checks")
     ap.add_argument("--strict", action="store_true", help="exit 1 on WARN too")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
+    a.group = a.group or ("Oracle servers" if a.db == "oracle" else "PostgreSQL servers")
+    checker = check_host_oracle if a.db == "oracle" else check_host
     try:
         z = Zabbix()
         flt = {"host": a.host} if a.host else {}
@@ -202,9 +309,9 @@ def main() -> None:
         rep = Report()
         now = int(time.time())
         for h in hosts:
-            check_host(z, rep, h, a.max_age, now)
+            checker(z, rep, h, a.max_age, now)
         if not a.skip_notify:
-            check_global(z, rep, a.group, hosts)
+            check_global(z, rep, a.group, hosts, a.db)
     except (ZbxError, OSError) as e:
         print("ERROR: %s" % e, file=sys.stderr)
         sys.exit(2)

@@ -1,4 +1,6 @@
-# PostgreSQL monitoring for Zabbix 7.0 (Agent 2) — production-grade, Docker-tested
+# PostgreSQL & Oracle monitoring for Zabbix 7.0 (Agent 2) — production-grade, Docker-tested
+
+> **Oracle Database 12.2 – 23ai** is covered too: template, 12 read-only queries, 6 dashboards, alert routing and a lab — see [docs/13-oracle-monitoring.md](docs/13-oracle-monitoring.md). The rest of this page describes the PostgreSQL package.
 
 A complete, self-contained monitoring package for PostgreSQL **14, 15, 16, 17+** (primary, streaming replicas, standalone):
 
@@ -32,23 +34,34 @@ It uses only `pg_stat_*` views and system catalogs (no third-party exporters), o
 ├── postgres/
 │   ├── monitoring-setup.sql      creates the zbx_monitor role (idempotent)
 │   └── monitoring-rollback.sql
+├── oracle/
+│   ├── monitoring-setup.sql      creates the zbx_monitor account (idempotent, read-only)
+│   └── monitoring-rollback.sql
 ├── agent/
-│   ├── queries/*.sql             the 9 custom queries  ->  /etc/zabbix/postgresql/queries/
-│   └── zabbix_agent2.d/postgresql-custom.conf
+│   ├── queries/*.sql             the 9 custom PostgreSQL queries  ->  /etc/zabbix/postgresql/queries/
+│   ├── zabbix_agent2.d/postgresql-custom.conf
+│   └── oracle/                   the 12 Oracle queries (queries/*.sql) + zabbix_agent2.d/oracle-custom.conf
 ├── zabbix/templates/
 │   ├── template_postgresql_enterprise.yaml   <- IMPORT THIS in production (validated export)
-│   └── template_postgresql_enterprise.json   generator output (source-of-truth build artefact)
+│   ├── template_postgresql_enterprise.json   generator output (source-of-truth build artefact)
+│   ├── template_oracle_enterprise.yaml       <- IMPORT THIS for Oracle (validated export, 5 dashboards inside)
+│   └── template_oracle_enterprise.json       generator output
 ├── tools/                        generator + API helpers (stdlib-only Python)
 │   ├── build_template.py         generates the template
 │   ├── build_dashboards.py       template dashboards + global "PostgreSQL Fleet" dashboard
 │   ├── export_template.py        exports the validated YAML from a running Zabbix
 │   ├── lab_bootstrap.py          creates lab hosts
 │   ├── show_problems.py          lists active PostgreSQL problems
-│   ├── check_monitoring.py       read-only health check: metrics present/fresh, no unsupported items, notification routes (docs/06 §6)
+│   ├── check_monitoring.py       read-only health check: metrics present/fresh, no unsupported items, notification routes (docs/06 §6); --db oracle for Oracle
+│   ├── build_oracle_template.py  generates the Oracle template   (+ build_oracle_dashboards.py, export_oracle_template.py, rebuild_oracle_yaml.sh)
+│   ├── gen_oracle_catalogue.py   generates docs/14 (Oracle metrics catalogue)
+│   ├── lab_bootstrap_oracle.py   creates the Oracle lab host + dashboards
+│   ├── setup_oracle_alerts.py    routes Oracle problems to the existing Telegram / e-mail / SMS channels (docs/13)
 │   ├── setup_telegram_alerts.py  Telegram delivery (docs/09)
 │   ├── setup_email_alerts.py     e-mail delivery via the built-in Email media type (docs/11)
 │   └── setup_sms_alerts.py       SMS delivery via a webhook to an HTTP SMS gateway (docs/12)
-└── lab/                          Docker test environment (Zabbix 7.0 + PG16 primary/replica + PG14)
+├── tests/                        offline consistency tests for the Oracle package (python3 -m unittest discover -s tests)
+└── lab/                          Docker test environment (Zabbix 7.0 + PG16 primary/replica + PG14; profile "oracle": Oracle 23ai Free + Agent 2 + Instant Client)
 ```
 
 ## 5-minute lab
@@ -80,10 +93,13 @@ Full details: [docs/01-lab-docker.md](docs/01-lab-docker.md).
 | 10 | [Illustrated step-by-step setup guide](docs/10-illustrated-setup-guide.md) | screenshots for every step on the Zabbix server, PostgreSQL hosts and agent hosts, plus Telegram / e-mail / SMS delivery (parts F–H) |
 | 11 | [E-mail alerts](docs/11-email-alerts.md) | SMTP setup, severity routing, reminders, test with Mailpit, rollback (`tools/setup_email_alerts.py`) |
 | 12 | [SMS alerts](docs/12-sms-alerts.md) | HTTP SMS gateway webhook (Twilio / generic), High/Disaster paging, test with a fake gateway, rollback (`tools/setup_sms_alerts.py`) |
+| **13** | **[Oracle monitoring](docs/13-oracle-monitoring.md)** | **Oracle 12.2–23ai: account, Instant Client, queries, template, host, dashboards, alerts, tuning, lab, troubleshooting, rollback** |
+| 14 | [Oracle metrics catalogue](docs/14-oracle-metrics-catalogue.md) | generated list of every Oracle item, trigger, discovery rule and macro |
 
 ## Tested with
 
 * Zabbix server / frontend / Agent 2 **7.0.32** (7.0 LTS), full end-to-end in Docker.
 * PostgreSQL **14.25** and **16.16** end-to-end (primary + streaming replica with a physical slot).
 * All 9 SQL queries additionally executed against **PG 17.12** and **PG 18.7** (version-aware `pg_stat_checkpointer` branch verified).
+* **Oracle Database 23ai Free** (Docker, PDB `FREEPDB1`) + Agent 2 7.0.32 with Oracle Instant Client 23: all 12 queries, template import/export, discovery, dashboards, alert-action cloning and 21 offline tests. ASM, Data Guard, RMAN history and RAC are implemented but **not** exercised in the lab (no such environment) — see the validation table in docs/13.
 * Production install procedure verified with the real Ubuntu 24.04 packages `zabbix-agent2` + `zabbix-agent2-plugin-postgresql` (amd64).

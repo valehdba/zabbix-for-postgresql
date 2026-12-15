@@ -100,3 +100,7 @@ docker compose -f lab/docker-compose.yml down -v     # also delete ALL lab data 
 
 * `docker compose ... up` fails with *No space left on device* when the Docker VM disk is full — free space (`docker builder prune`) first.
 * `zabbix-agent2` packages for Ubuntu 24.04 are **amd64-only** in the Zabbix repo (no arm64) — irrelevant for typical servers, relevant if you test packages on Apple Silicon (`docker run --platform linux/amd64 …`).
+
+## Oracle lab (optional)
+
+`docker compose -f lab/docker-compose.yml --profile oracle up -d --build` adds **Oracle Database 23ai Free** (`ora-free`) and a second Agent 2 with Oracle Instant Client (`zbx-agent-oracle`), then `python3 tools/lab_bootstrap_oracle.py` creates the host and dashboards. Needs **≥ 10 GB free** in the Docker VM. Details, scenarios and the validation table: [13 — Oracle monitoring](13-oracle-monitoring.md).

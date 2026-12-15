@@ -131,8 +131,11 @@ def ensure_group(z: Zabbix, p: Plan) -> str:
     hg = get_one(z, "hostgroup.get", {"name": [GROUP]})
     if not hg:
         sys.exit("ERROR: host group %r not found: create/assign PostgreSQL hosts first." % GROUP)
-    ug = get_one(z, "usergroup.get", {"name": [UGROUP]})
-    body = {"name": UGROUP, "gui_access": 3, "users_status": 0, "hostgroup_rights": [{"id": hg["groupid"], "permission": 2}]}
+    ug = get_one(z, "usergroup.get", {"name": [UGROUP]}, selectHostGroupRights=["id", "permission"])
+    # keep rights granted by other setups (e.g. setup_oracle_alerts.py adds "Oracle servers"); only (re)assert our own
+    rights = [r for r in (ug or {}).get("hostgroup_rights", []) if r["id"] != hg["groupid"]]
+    body = {"name": UGROUP, "gui_access": 3, "users_status": 0,
+            "hostgroup_rights": rights + [{"id": hg["groupid"], "permission": 2}]}
     p.say("user group %r: %s (read access to %r)" % (UGROUP, "update" if ug else "create", GROUP))
     if p.dry:
         return ug["usrgrpid"] if ug else "dry"
