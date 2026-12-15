@@ -1,0 +1,5963 @@
+{
+ "zabbix_export": {
+  "version": "7.0",
+  "template_groups": [
+   {
+    "uuid": "ce156a4389434ce09687ad1aac2259b4",
+    "name": "Templates/Databases"
+   }
+  ],
+  "templates": [
+   {
+    "uuid": "4670387b066a4cb7bdab13a86148fde1",
+    "template": "Oracle Enterprise by Zabbix agent 2",
+    "name": "Oracle Enterprise by Zabbix agent 2",
+    "description": "Self-contained Oracle Database 12.2-23ai monitoring for Zabbix 7.0 via Agent 2 (oracle.custom.query). One cheap query per concern; ~110 items + discovered prototypes, ~45 triggers, 20 graphs, 5 dashboards. Requires the *.sql files from agent/oracle/queries/ on the agent host, Oracle Instant Client, and the zbx_monitor account (oracle/monitoring-setup.sql). Do not link together with the built-in 'Oracle by Zabbix agent 2' template.",
+    "vendor": {
+     "name": "IKTEX",
+     "version": "7.0-1"
+    },
+    "groups": [
+     {
+      "name": "Templates/Databases"
+     }
+    ],
+    "tags": [
+     {
+      "tag": "class",
+      "value": "database"
+     },
+     {
+      "tag": "target",
+      "value": "oracle"
+     }
+    ],
+    "items": [
+     {
+      "uuid": "23a285fda49f4251b58322b141664f0d",
+      "name": "Oracle: Ping",
+      "type": "ZABBIX_PASSIVE",
+      "key": "oracle.ping[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\"]",
+      "delay": "{$ORA.INTERVAL.FAST}",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "1 = the monitoring account can log in to the service and run a query.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "availability"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "valuemap": {
+       "name": "Oracle ping"
+      },
+      "timeout": "15s",
+      "triggers": [
+       {
+        "uuid": "d5e902e4efb243e88369d365e6019e34",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/oracle.ping[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\"])=0",
+        "name": "Oracle: Instance is down or refusing connections on {HOST.NAME}",
+        "priority": "DISASTER",
+        "description": "The monitoring account cannot log in / run a query.\nCheck the listener (lsnrctl status), the service name, the instance, the account state (locked / expired).",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "availability"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "2a4d687628c04286baed7312ea7bdaf5",
+      "name": "Oracle: Instance metrics (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]",
+      "delay": "{$ORA.INTERVAL.FAST}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "JSON snapshot of instance health (agent/oracle/queries/ora_instance.sql). Master of ~60 dependent items.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "15s",
+      "triggers": [
+       {
+        "uuid": "fca2078d89cf4f17a12a6b5daac13bac",
+        "expression": "nodata(/Oracle Enterprise by Zabbix agent 2/oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance],5m)=1",
+        "name": "Oracle: No metrics collected for 5m on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "Agent 2 returns no data for the master query: credentials, Instant Client, custom query path or a query timeout.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "availability"
+         }
+        ],
+        "dependencies": [
+         {
+          "name": "Oracle: Instance is down or refusing connections on {HOST.NAME}",
+          "expression": "last(/Oracle Enterprise by Zabbix agent 2/oracle.ping[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\"])=0"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "bd22f3438f5242b891f298b3cc015188",
+      "name": "Oracle: Tablespaces (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_tablespaces]",
+      "delay": "{$ORA.INTERVAL.SLOW}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Per-tablespace JSON. Master of the tablespace discovery.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "15s"
+     },
+     {
+      "uuid": "7760761c92934fa7b11f337c3539ec90",
+      "name": "Oracle: ASM disk groups (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_asm]",
+      "delay": "{$ORA.INTERVAL.SLOW}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Per-disk-group JSON. Empty without ASM. Master of the ASM discovery.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "15s"
+     },
+     {
+      "uuid": "d3d9000883084be7b09bddd9a2b67c26",
+      "name": "Oracle: FRA and redo (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_fra]",
+      "delay": "{$ORA.INTERVAL.FAST}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Fast Recovery Area, redo log groups, switch rate, archive destinations.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "15s"
+     },
+     {
+      "uuid": "dbe330bdf2ff41f9a186b02ee7be1efd",
+      "name": "Oracle: Wait classes (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_waits]",
+      "delay": "{$ORA.INTERVAL.FAST}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Cumulative wait time per wait class. Master of the wait-class discovery.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "15s"
+     },
+     {
+      "uuid": "4af19a28df1542b681e56333a8a2a7f7",
+      "name": "Oracle: Blocking sessions (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_sessions]",
+      "delay": "{$ORA.INTERVAL.FAST}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Blocked sessions and their blockers.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "15s"
+     },
+     {
+      "uuid": "9537b51e308447219657ade250e6da74",
+      "name": "Oracle: Data Guard (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_dataguard]",
+      "delay": "{$ORA.INTERVAL.FAST}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Transport/apply lag, MRP, archive gaps, standby destinations.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "15s"
+     },
+     {
+      "uuid": "6ea4a26b215240bdaf2512de33df9646",
+      "name": "Oracle: RMAN backups (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_backup]",
+      "delay": "{$ORA.INTERVAL.SLOW}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Age of last successful backups, failures in 24h.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "15s"
+     },
+     {
+      "uuid": "17eb2dcb6ab74d32bf2500f35f66dfb9",
+      "name": "Oracle: Dictionary checks (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_objects]",
+      "delay": "{$ORA.INTERVAL.SLOW}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Invalid objects, unusable indexes, failed/broken jobs, account state.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "15s"
+     },
+     {
+      "uuid": "bbabade2797542d68869ee05cbd41abc",
+      "name": "Oracle: Top SQL (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_top_sql]",
+      "delay": "{$ORA.INTERVAL.SLOW}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Top-10 statements by elapsed time (V$SQLSTATS).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "15s"
+     },
+     {
+      "uuid": "5b5b60c7b12c4410a7d29f94a6e17924",
+      "name": "Oracle: Alert log errors (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_alertlog]",
+      "delay": "{$ORA.INTERVAL.SLOW}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "ORA- errors in the last 15 minutes (V$DIAG_ALERT_EXT).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "15s"
+     },
+     {
+      "uuid": "7c8680c89ce14269a25f9ba1944f398b",
+      "name": "Oracle: Pluggable databases (raw)",
+      "type": "ZABBIX_PASSIVE",
+      "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_pdbs]",
+      "delay": "{$ORA.INTERVAL.SLOW}",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Per-PDB JSON. Master of the PDB discovery.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "raw"
+       },
+       {
+        "tag": "visibility",
+        "value": "internal"
+       }
+      ],
+      "trends": "0",
+      "history": "0",
+      "timeout": "15s"
+     },
+     {
+      "uuid": "1911c53429f347ac98157e774587eb30",
+      "name": "Oracle: Version",
+      "type": "DEPENDENT",
+      "key": "ora.version",
+      "delay": "0",
+      "value_type": "CHAR",
+      "units": "",
+      "description": "Instance version.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "general"
+       }
+      ],
+      "trends": "0",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].version"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "46aebfb816414f63810a60b9e8d74823",
+        "expression": "change(/Oracle Enterprise by Zabbix agent 2/ora.version)=1",
+        "name": "Oracle: Version changed on {HOST.NAME}",
+        "priority": "INFO",
+        "description": "Upgrade / patch applied.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "availability"
+         }
+        ],
+        "manual_close": "YES",
+        "recovery_mode": "NONE"
+       }
+      ]
+     },
+     {
+      "uuid": "b85e9055160141a8b85b4cb8ed8a383a",
+      "name": "Oracle: Major version",
+      "type": "DEPENDENT",
+      "key": "ora.version.major",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "general"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].version_major"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "38b709c5f11c45d18e837246da7334fc",
+      "name": "Oracle: Instance name",
+      "type": "DEPENDENT",
+      "key": "ora.instance_name",
+      "delay": "0",
+      "value_type": "CHAR",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "general"
+       }
+      ],
+      "trends": "0",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].instance_name"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "f7ef318403364b3d9928bf308691fdca",
+      "name": "Oracle: Host name (as seen by the instance)",
+      "type": "DEPENDENT",
+      "key": "ora.host_name",
+      "delay": "0",
+      "value_type": "CHAR",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "general"
+       }
+      ],
+      "trends": "0",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].host_name"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "52a369c452154fa1b465796c49610869",
+      "name": "Oracle: Instance status",
+      "type": "DEPENDENT",
+      "key": "ora.status",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "V$INSTANCE.STATUS.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "availability"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].status_code"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "valuemap": {
+       "name": "Oracle instance status"
+      },
+      "triggers": [
+       {
+        "uuid": "8ab83e42de3f43d39dcfe9a02ef376a0",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.status)<>1 and last(/Oracle Enterprise by Zabbix agent 2/ora.role)=0",
+        "name": "Oracle: Instance is not OPEN on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "A primary that is MOUNTED/STARTED serves no users. (A physical standby in MOUNT state is normal and does not alert.)",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "availability"
+         }
+        ],
+        "dependencies": [
+         {
+          "name": "Oracle: Instance is down or refusing connections on {HOST.NAME}",
+          "expression": "last(/Oracle Enterprise by Zabbix agent 2/oracle.ping[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\"])=0"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "b530fe8aa7314dc59f14f0db6d46e8f2",
+      "name": "Oracle: Logins allowed",
+      "type": "DEPENDENT",
+      "key": "ora.logins_allowed",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "0 = restricted session (RESTRICTED / quiesced).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "availability"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].logins_allowed"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "valuemap": {
+       "name": "Oracle yes/no"
+      },
+      "triggers": [
+       {
+        "uuid": "db6fa52473784701a93c39d15b4599fe",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.logins_allowed)=0",
+        "name": "Oracle: Restricted session mode (logins not allowed) on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "ALTER SYSTEM ENABLE RESTRICTED SESSION or quiesce is active.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "availability"
+         }
+        ],
+        "manual_close": "YES"
+       }
+      ]
+     },
+     {
+      "uuid": "26195bdabf9c41eea422c54143071ee8",
+      "name": "Oracle: Uptime",
+      "type": "DEPENDENT",
+      "key": "ora.uptime",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "uptime",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "availability"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].uptime_s"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "d88732479b2b4c2b98487528d6874396",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.uptime)<600",
+        "name": "Oracle: Restarted on {HOST.NAME} (uptime < 10m)",
+        "priority": "INFO",
+        "description": "Instance started in the last 10 minutes.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "availability"
+         }
+        ],
+        "manual_close": "YES"
+       }
+      ]
+     },
+     {
+      "uuid": "13376c43b7e24569b5ef7209a1d56ca0",
+      "name": "Oracle: Database role",
+      "type": "DEPENDENT",
+      "key": "ora.role",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "V$DATABASE.DATABASE_ROLE.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].role_code"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "valuemap": {
+       "name": "Oracle database role"
+      },
+      "triggers": [
+       {
+        "uuid": "4828dc45870543139c8e11b495182ed8",
+        "expression": "change(/Oracle Enterprise by Zabbix agent 2/ora.role)<>0",
+        "name": "Oracle: Database role changed on {HOST.NAME} (switchover / failover)",
+        "priority": "HIGH",
+        "description": "primary<->standby switch detected. Verify the topology, application services and monitoring targets.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ],
+        "manual_close": "YES",
+        "recovery_mode": "NONE"
+       }
+      ]
+     },
+     {
+      "uuid": "3c62a716bcf44b37bdc3b899705d9136",
+      "name": "Oracle: Open mode",
+      "type": "DEPENDENT",
+      "key": "ora.open_mode",
+      "delay": "0",
+      "value_type": "CHAR",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "availability"
+       }
+      ],
+      "trends": "0",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].open_mode"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "8517a9cdbb884beaaffff6192f80a611",
+      "name": "Oracle: ARCHIVELOG mode",
+      "type": "DEPENDENT",
+      "key": "ora.archivelog",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Without ARCHIVELOG point-in-time recovery is impossible.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "backup"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].archivelog"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "valuemap": {
+       "name": "Oracle yes/no"
+      },
+      "triggers": [
+       {
+        "uuid": "7bb15a4abab54a959c2c8b5b76192a53",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.archivelog)=0 and {$ORA.ARCHIVELOG.EXPECTED}=1",
+        "name": "Oracle: Database is in NOARCHIVELOG mode on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "No point-in-time recovery and hot backups impossible. ALTER DATABASE ARCHIVELOG (needs a restart to MOUNT) or set {$ORA.ARCHIVELOG.EXPECTED}=0 for dev/test.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "backup"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "915a6832a86c412eb9f7a2a1c2121558",
+      "name": "Oracle: Force logging",
+      "type": "DEPENDENT",
+      "key": "ora.force_logging",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "backup"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].force_logging"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "valuemap": {
+       "name": "Oracle yes/no"
+      }
+     },
+     {
+      "uuid": "e6770a81955b4260956488812ee9f5bf",
+      "name": "Oracle: Flashback Database",
+      "type": "DEPENDENT",
+      "key": "ora.flashback_on",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "backup"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].flashback_on"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "valuemap": {
+       "name": "Oracle yes/no"
+      }
+     },
+     {
+      "uuid": "7627ed1b711e47438dade39cc7c866a2",
+      "name": "Oracle: Cluster database (RAC)",
+      "type": "DEPENDENT",
+      "key": "ora.is_rac",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "general"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].is_rac"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "valuemap": {
+       "name": "Oracle yes/no"
+      }
+     },
+     {
+      "uuid": "077fb97ded8a4229a839d1bb095c54f0",
+      "name": "Sessions: User sessions",
+      "type": "DEPENDENT",
+      "key": "ora.sess.user",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "V$SESSION with TYPE = USER.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].sessions_total"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "182d99d7e3bd4402b9747acf6a45943b",
+      "name": "Sessions: Active",
+      "type": "DEPENDENT",
+      "key": "ora.sess.active",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].sessions_active"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "d16c454e4eff41c4898873ae30db6dd2",
+      "name": "Sessions: Inactive",
+      "type": "DEPENDENT",
+      "key": "ora.sess.inactive",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].sessions_inactive"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "7b7f251986044a25ab5fe660663693b7",
+      "name": "Locks: Blocked sessions",
+      "type": "DEPENDENT",
+      "key": "ora.sess.blocked",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "User sessions waiting on a blocker (V$SESSION.BLOCKING_SESSION).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].sessions_blocked"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "e801b23a5af34ef2b7d3e24714ea7dae",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.sess.blocked,3m)>={$ORA.BLOCKED.HIGH}",
+        "name": "Oracle: {$ORA.BLOCKED.HIGH}+ sessions blocked for 3m on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "Lock pile-up. Find the head blocker on the 'ORA: Sessions & Waits' dashboard (V$SESSION.FINAL_BLOCKING_SESSION).",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "locks"
+         }
+        ]
+       },
+       {
+        "uuid": "24a4b61268ce42d690e75848387e3a99",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.sess.blocked,5m)>={$ORA.BLOCKED.WARN}",
+        "name": "Oracle: Blocked sessions for 5m on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "locks"
+         }
+        ],
+        "dependencies": [
+         {
+          "name": "Oracle: {$ORA.BLOCKED.HIGH}+ sessions blocked for 3m on {HOST.NAME}",
+          "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.sess.blocked,3m)>={$ORA.BLOCKED.HIGH}"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "905c0ba7a4944db999bd72897d84e14c",
+      "name": "Sessions: Longest active call",
+      "type": "DEPENDENT",
+      "key": "ora.sess.longest_active_s",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "Oldest LAST_CALL_ET among ACTIVE sessions.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].longest_active_s"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "44860ae3f6854e46bc0d05cb0ce614f7",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.sess.longest_active_s)>{$ORA.LONGOP.MAX}",
+        "name": "Oracle: A call has been running for over {$ORA.LONGOP.MAX}s on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Runaway query or stuck session (V$SESSION.LAST_CALL_ET).",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "d6b9beabf23d4cc282b13bab8b0ad28e",
+      "name": "Sessions: Longest open transaction",
+      "type": "DEPENDENT",
+      "key": "ora.sess.longest_tx_s",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "Oldest V$TRANSACTION (undo retained, locks held).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].longest_tx_s"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "c5137eefae754880a33983f014e1173d",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.sess.longest_tx_s)>{$ORA.LONGTX.MAX}",
+        "name": "Oracle: A transaction has been open for over {$ORA.LONGTX.MAX}s on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Holds locks and undo; may cause ORA-01555 for others.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "87f70f42d8ad49efa9bd1af7d7201948",
+      "name": "Sessions: All sessions (incl. background)",
+      "type": "DEPENDENT",
+      "key": "ora.sess.current",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].sessions_current"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "0df098cb5df04bce892e94e705e1a78c",
+      "name": "Sessions: 'sessions' parameter",
+      "type": "DEPENDENT",
+      "key": "ora.sess.limit",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].sessions_limit"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "343b101598c24d45a77ef8df8f34e0b6",
+      "name": "Sessions: Used %",
+      "type": "DEPENDENT",
+      "key": "ora.sess.used_pct",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "%",
+      "description": "All sessions / sessions parameter. At 100% new logins fail with ORA-00018.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].sessions_used_pct"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "61190939a80048d9bf739e85d155a729",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.sess.used_pct,5m)>{$ORA.SESS.HIGH}",
+        "name": "Oracle: Sessions above {$ORA.SESS.HIGH}% of the limit on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "ORA-00018 (maximum number of sessions exceeded) is near. Find the connection leak or raise SESSIONS/PROCESSES.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ]
+       },
+       {
+        "uuid": "46aa7ba98f0244e397929fd1d8cc5279",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.sess.used_pct,5m)>{$ORA.SESS.WARN}",
+        "name": "Oracle: Sessions above {$ORA.SESS.WARN}% of the limit on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ],
+        "dependencies": [
+         {
+          "name": "Oracle: Sessions above {$ORA.SESS.HIGH}% of the limit on {HOST.NAME}",
+          "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.sess.used_pct,5m)>{$ORA.SESS.HIGH}"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "f2f78efb389a45698305d866d6988f23",
+      "name": "Processes: Current",
+      "type": "DEPENDENT",
+      "key": "ora.proc.current",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].processes_current"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "8a445991f5074951b9a0fceb9152d74e",
+      "name": "Processes: 'processes' parameter",
+      "type": "DEPENDENT",
+      "key": "ora.proc.limit",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].processes_limit"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "03f4a9f12d804be7a9da76073950660f",
+      "name": "Processes: Used %",
+      "type": "DEPENDENT",
+      "key": "ora.proc.used_pct",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "%",
+      "description": "At 100% new logins fail with ORA-00020.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "sessions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].processes_used_pct"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "35de0749309a4b1882692097eabf5647",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.proc.used_pct,5m)>{$ORA.PROC.HIGH}",
+        "name": "Oracle: Processes above {$ORA.PROC.HIGH}% of the limit on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "ORA-00020 (maximum number of processes exceeded) is near.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ]
+       },
+       {
+        "uuid": "98b38e3e6b854cbba7258fa43f1ae396",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.proc.used_pct,5m)>{$ORA.PROC.WARN}",
+        "name": "Oracle: Processes above {$ORA.PROC.WARN}% of the limit on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ],
+        "dependencies": [
+         {
+          "name": "Oracle: Processes above {$ORA.PROC.HIGH}% of the limit on {HOST.NAME}",
+          "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.proc.used_pct,5m)>{$ORA.PROC.HIGH}"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "538615b89ca94d1d90f45b86bc5bddd6",
+      "name": "Memory: PGA in use",
+      "type": "DEPENDENT",
+      "key": "ora.pga.inuse",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "B",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "memory"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].pga_inuse_bytes"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "cce3006979444ff5915a30e5a63e737f",
+      "name": "Memory: PGA allocated",
+      "type": "DEPENDENT",
+      "key": "ora.pga.alloc",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "B",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "memory"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].pga_alloc_bytes"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "901692a99b2a4fd5ac48e09b0c97b737",
+      "name": "Memory: PGA aggregate target",
+      "type": "DEPENDENT",
+      "key": "ora.pga.target",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "B",
+      "description": "0 with automatic memory management (MEMORY_TARGET).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "memory"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].pga_target_bytes"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "f6df985ffd0a4fcf8cf44f14e7b80756",
+      "name": "Memory: PGA over-allocation count",
+      "type": "DEPENDENT",
+      "key": "ora.pga.overalloc",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Cumulative. Increase = PGA_AGGREGATE_TARGET too small.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "memory"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].pga_overalloc_count"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "6034c8fa3b1e4b5593415da95200aea6",
+        "expression": "change(/Oracle Enterprise by Zabbix agent 2/ora.pga.overalloc)>0",
+        "name": "Oracle: PGA over-allocation on {HOST.NAME}",
+        "priority": "INFO",
+        "description": "PGA_AGGREGATE_TARGET is too small for the workload.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ],
+        "manual_close": "YES"
+       }
+      ]
+     },
+     {
+      "uuid": "4b47dbbe4a68409ea343aa8448735384",
+      "name": "Memory: SGA total",
+      "type": "DEPENDENT",
+      "key": "ora.sga.total",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "B",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "memory"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].sga_total_bytes"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "b6a648a23ae347539ea1b68a13b8e343",
+      "name": "Memory: SGA free memory",
+      "type": "DEPENDENT",
+      "key": "ora.sga.free",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "B",
+      "description": "Free memory in the shared pool etc. (V$SGASTAT 'free memory').",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "memory"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].sga_free_bytes"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "f124a824dba34a6288013a0cff3c348c",
+      "name": "Transactions: Commits",
+      "type": "DEPENDENT",
+      "key": "ora.commits.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "User commits per second (TPS).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].user_commits"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "d860a7e0825240f1bf75e5e9390fd6ae",
+      "name": "Transactions: Rollbacks",
+      "type": "DEPENDENT",
+      "key": "ora.rollbacks.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].user_rollbacks"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "33d72665ef564daaa60fd0ad6c6692ed",
+      "name": "Workload: User calls",
+      "type": "DEPENDENT",
+      "key": "ora.user_calls.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].user_calls"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "eef9b56de7a248c89196f9219cc70a07",
+      "name": "Workload: Executions",
+      "type": "DEPENDENT",
+      "key": "ora.executions.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "SQL executions per second.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].executions"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "f871501184814f8bb13d73f0082b1a10",
+      "name": "Parsing: Parses (total)",
+      "type": "DEPENDENT",
+      "key": "ora.parse_total.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "parsing"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].parse_total"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "4d5f3b6466ec4e17a6028c8d97250e8a",
+      "name": "Parsing: Hard parses",
+      "type": "DEPENDENT",
+      "key": "ora.parse_hard.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "High = literals instead of bind variables, small shared pool.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "parsing"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].parse_hard"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "78d49479db5549e3b280dd7d25416f17",
+      "name": "I/O: Logical reads (blocks)",
+      "type": "DEPENDENT",
+      "key": "ora.logical_reads.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "cache"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].logical_reads"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "fa06dd516ab042d89c16787fac90b890",
+      "name": "I/O: Physical reads (blocks)",
+      "type": "DEPENDENT",
+      "key": "ora.physical_reads.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "cache"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].physical_reads"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "b189b32d70ed4779b019f4a0b87e9896",
+      "name": "I/O: Physical writes (blocks)",
+      "type": "DEPENDENT",
+      "key": "ora.physical_writes.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "cache"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].physical_writes"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "b90f4df8accb41c6acb346b9877e2ab0",
+      "name": "Redo: Generated",
+      "type": "DEPENDENT",
+      "key": "ora.redo_size.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "Bps",
+      "description": "Redo bytes per second.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "redo"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].redo_size"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "a7c02745a894416e8a86399d116bcf46",
+      "name": "Redo: LGWR writes",
+      "type": "DEPENDENT",
+      "key": "ora.redo_writes.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "redo"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].redo_writes"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "77f5ca9bf115463cbe739d87d86069bb",
+      "name": "Workload: Sorts to disk",
+      "type": "DEPENDENT",
+      "key": "ora.sorts_disk.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "Sorts that spilled to TEMP.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].sorts_disk"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "752d47210d0b4abdb25fee39d8fe5c40",
+      "name": "Workload: Sorts in memory",
+      "type": "DEPENDENT",
+      "key": "ora.sorts_mem.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].sorts_mem"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "ed8e5ffe8c5f499093f730064a025e48",
+      "name": "Workload: Long table scans",
+      "type": "DEPENDENT",
+      "key": "ora.table_scans_long.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "Full scans of large tables.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].table_scans_long"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "dfcc840927a94a658bcf1d175185792f",
+      "name": "Network: Received from clients",
+      "type": "DEPENDENT",
+      "key": "ora.net_in.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "Bps",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "network"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].net_bytes_in"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "5897b898e38142a284438058f06cd5bb",
+      "name": "Network: Sent to clients",
+      "type": "DEPENDENT",
+      "key": "ora.net_out.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "Bps",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "network"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].net_bytes_out"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "3b32b114ec3340f6b422fbaa728dc10f",
+      "name": "CPU: Used by Oracle sessions",
+      "type": "DEPENDENT",
+      "key": "ora.cpu_used.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "",
+      "description": "CPU cores busy in Oracle foreground sessions (CPU used by this session, centiseconds/s x 0.01).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "cpu"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].cpu_used_centis"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       },
+       {
+        "type": "MULTIPLIER",
+        "parameters": [
+         "0.01"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "9b0dbb5698f54e0c9d65be9c1a7b67ea",
+      "name": "Database: Average active sessions (DB time)",
+      "type": "DEPENDENT",
+      "key": "ora.db_time.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "",
+      "description": "DB time per second of wall clock = average active sessions. Compare with the CPU count.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "cpu"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].db_time_us"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       },
+       {
+        "type": "MULTIPLIER",
+        "parameters": [
+         "0.000001"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "c5d750dd939640f6a9d419c92d601b13",
+      "name": "Database: DB CPU (cores)",
+      "type": "DEPENDENT",
+      "key": "ora.db_cpu.rate",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "",
+      "description": "CPU time per second spent in database calls.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "cpu"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_instance]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].db_cpu_us"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "CHANGE_PER_SECOND",
+        "parameters": [
+         ""
+        ]
+       },
+       {
+        "type": "MULTIPLIER",
+        "parameters": [
+         "0.000001"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "39d68b9b27ec4a51920c873b27f5ecce",
+      "name": "FRA: Configured",
+      "type": "DEPENDENT",
+      "key": "ora.fra.configured",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "archiver"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_fra]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].fra_configured"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "valuemap": {
+       "name": "Oracle yes/no"
+      }
+     },
+     {
+      "uuid": "7a3febe5a9fe4a3aad17ec8bc1d38216",
+      "name": "FRA: Limit",
+      "type": "DEPENDENT",
+      "key": "ora.fra.limit",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "B",
+      "description": "DB_RECOVERY_FILE_DEST_SIZE.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "archiver"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_fra]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].fra_limit_bytes"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "d621844809eb4ee4b6f2f52143af8e6e",
+      "name": "FRA: Used",
+      "type": "DEPENDENT",
+      "key": "ora.fra.used",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "B",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "archiver"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_fra]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].fra_used_bytes"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "395bfbf04dc746a090dcd60ce080388c",
+      "name": "FRA: Reclaimable",
+      "type": "DEPENDENT",
+      "key": "ora.fra.reclaimable",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "B",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "archiver"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_fra]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].fra_reclaimable_bytes"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "e5e758b9e51b4a24be4bd52e3c4a17ea",
+      "name": "FRA: Used % (excluding reclaimable)",
+      "type": "DEPENDENT",
+      "key": "ora.fra.used_pct",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "%",
+      "description": "At 100% the database hangs on archiving (ORA-19809 / ORA-00257).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "archiver"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_fra]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].fra_used_pct"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "7208da48913349cdb20a076caae8e4e1",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.fra.used_pct)>{$ORA.FRA.PUSED.HIGH} and last(/Oracle Enterprise by Zabbix agent 2/ora.fra.configured)=1",
+        "name": "Oracle: FRA above {$ORA.FRA.PUSED.HIGH}% on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "The database will hang when the FRA is full (ORA-19809 / ORA-00257). Back up and delete archived logs (RMAN DELETE OBSOLETE) or enlarge DB_RECOVERY_FILE_DEST_SIZE.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ]
+       },
+       {
+        "uuid": "2332a51d5d494833a854f3bace3b647d",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.fra.used_pct)>{$ORA.FRA.PUSED.WARN} and last(/Oracle Enterprise by Zabbix agent 2/ora.fra.configured)=1",
+        "name": "Oracle: FRA above {$ORA.FRA.PUSED.WARN}% on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ],
+        "dependencies": [
+         {
+          "name": "Oracle: FRA above {$ORA.FRA.PUSED.HIGH}% on {HOST.NAME}",
+          "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.fra.used_pct)>{$ORA.FRA.PUSED.HIGH} and last(/Oracle Enterprise by Zabbix agent 2/ora.fra.configured)=1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "46102248f31f47b696ac2c626592a671",
+      "name": "Redo: Log groups",
+      "type": "DEPENDENT",
+      "key": "ora.redo.groups",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "redo"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_fra]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].redo_groups"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "bfa96f2dda224b568ad0f6a3b3131625",
+      "name": "Redo: Unarchived groups (not current)",
+      "type": "DEPENDENT",
+      "key": "ora.redo.unarchived",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Groups waiting for the archiver (ARCHIVELOG mode only). Rising = archiver stuck, redo about to stall.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "archiver"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_fra]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].redo_unarchived"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "e6cbaa580c6c417db40e9fdb6bd6e6d1",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.redo.unarchived,5m)>={$ORA.REDO.UNARCHIVED.MAX}",
+        "name": "Oracle: Archiver is falling behind ({$ORA.REDO.UNARCHIVED.MAX}+ unarchived redo groups) on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "Redo cannot be reused until archived; the database stalls when all groups are waiting. Check the archive destination and FRA.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "archiver"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "2011c6adc762499a8ff6487e3266a286",
+      "name": "Redo: Current log size",
+      "type": "DEPENDENT",
+      "key": "ora.redo.current_mb",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "B",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "redo"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_fra]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].redo_current_mb"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       },
+       {
+        "type": "MULTIPLIER",
+        "parameters": [
+         "1048576"
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "b8a7d21012b84271a280b9a423f2bc83",
+      "name": "Redo: Log switches (last hour)",
+      "type": "DEPENDENT",
+      "key": "ora.redo.switches_1h",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "More than ~12/h usually means redo logs are too small.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "redo"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_fra]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].log_switches_1h"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "4df09fc2311c42a8a4a3b6acc2e9c229",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.redo.switches_1h,15m)>{$ORA.LOGSWITCH.MAX}",
+        "name": "Oracle: More than {$ORA.LOGSWITCH.MAX} log switches per hour on {HOST.NAME}",
+        "priority": "INFO",
+        "description": "Redo logs are too small for the redo rate: enlarge them (checkpoint storms).",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "a26f0ac108c34b2ba094257ecbe7d5de",
+      "name": "Redo: Log switches (last 5 min)",
+      "type": "DEPENDENT",
+      "key": "ora.redo.switches_5m",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "redo"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_fra]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].log_switches_5m"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "b6631f0c08a949c7a8e5468d253c9c31",
+      "name": "Archiver: Destinations in error",
+      "type": "DEPENDENT",
+      "key": "ora.archive.dest_errors",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "V$ARCHIVE_DEST with STATUS = ERROR.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "archiver"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_fra]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].archive_dest_errors"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "f6cd0e2d58724278a6270c29f0335b4f",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.archive.dest_errors,5m)>0",
+        "name": "Oracle: Archive destination in error on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "V$ARCHIVE_DEST STATUS = ERROR: see V$ARCHIVE_DEST.ERROR.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "archiver"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "4955594d7fda4049be597f1f1df35216",
+      "name": "Archiver: Active destinations",
+      "type": "DEPENDENT",
+      "key": "ora.archive.dest_count",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "archiver"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_fra]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].archive_dest_count"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "aead8f366046457ab48e1a59a14ec93e",
+      "name": "Locks: Blocked sessions (detail query)",
+      "type": "DEPENDENT",
+      "key": "ora.blocking.count",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_sessions]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].blocked"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "a025772ab3ef49efbe59871279c4b5dc",
+      "name": "Locks: Longest blocked wait",
+      "type": "DEPENDENT",
+      "key": "ora.blocking.max_wait_s",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_sessions]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].max_wait_s"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "98c93f320dc848fbb9054c8fd58ae39b",
+      "name": "Data Guard: Standby destinations (primary view)",
+      "type": "DEPENDENT",
+      "key": "ora.dg.standby_dests",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_dataguard]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].standby_dests"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "0fd0d1226cf849c5ba40894021856ce8",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.dg.standby_dests)=0 and {$ORA.DG.EXPECTED}=1 and last(/Oracle Enterprise by Zabbix agent 2/ora.role)=0",
+        "name": "Oracle: No Data Guard standby destination configured on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "This primary is expected to ship redo to a standby ({$ORA.DG.EXPECTED}=1) but no destination is active.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "7703037d48f049c8b91c0ed5050fe90a",
+      "name": "Data Guard: Standby destinations in error",
+      "type": "DEPENDENT",
+      "key": "ora.dg.dest_errors",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_dataguard]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].standby_dest_errors"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "8c3061b97c8d40afa59b6ed1c238ea4b",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.dg.dest_errors,5m)>0",
+        "name": "Oracle: Data Guard standby destination in error on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "Redo transport to the standby is failing: the standby is falling behind.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "a48a3a6114fb43ca998cc85ba99b8374",
+      "name": "Data Guard: Transport lag",
+      "type": "DEPENDENT",
+      "key": "ora.dg.transport_lag_s",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "Standby view. -1 = not applicable / unknown.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_dataguard]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].transport_lag_s"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "4d9892545a804df3b8531931008ed136",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.dg.transport_lag_s,5m)>{$ORA.DG.LAG.WARN} and last(/Oracle Enterprise by Zabbix agent 2/ora.role)=1",
+        "name": "Oracle: Standby transport lag above {$ORA.DG.LAG.WARN}s on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Redo is not reaching the standby fast enough.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "b58f4567d708493f95ce87c71f8fe537",
+      "name": "Data Guard: Apply lag",
+      "type": "DEPENDENT",
+      "key": "ora.dg.apply_lag_s",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "Standby view. -1 = not applicable / unknown.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_dataguard]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].apply_lag_s"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "5d9731aaae9d4f0eb9082a4286df100b",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.dg.apply_lag_s,5m)>{$ORA.DG.LAG.HIGH} and last(/Oracle Enterprise by Zabbix agent 2/ora.role)=1",
+        "name": "Oracle: Standby apply lag above {$ORA.DG.LAG.HIGH}s on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ]
+       },
+       {
+        "uuid": "68d18a7473d2464c8723cfe31e8aa05a",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.dg.apply_lag_s,5m)>{$ORA.DG.LAG.WARN} and last(/Oracle Enterprise by Zabbix agent 2/ora.role)=1",
+        "name": "Oracle: Standby apply lag above {$ORA.DG.LAG.WARN}s on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ],
+        "dependencies": [
+         {
+          "name": "Oracle: Standby apply lag above {$ORA.DG.LAG.HIGH}s on {HOST.NAME}",
+          "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.dg.apply_lag_s,5m)>{$ORA.DG.LAG.HIGH} and last(/Oracle Enterprise by Zabbix agent 2/ora.role)=1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "cb35d3a9dc2941319487e97c90e7891f",
+      "name": "Data Guard: Managed recovery process running",
+      "type": "DEPENDENT",
+      "key": "ora.dg.mrp_running",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_dataguard]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].mrp_running"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "valuemap": {
+       "name": "Oracle yes/no"
+      },
+      "triggers": [
+       {
+        "uuid": "f6ba061169ea4a0c9b276cf4fd719cf1",
+        "expression": "max(/Oracle Enterprise by Zabbix agent 2/ora.dg.mrp_running,5m)=0 and last(/Oracle Enterprise by Zabbix agent 2/ora.role)=1",
+        "name": "Oracle: Managed recovery (MRP) is not running on standby {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "The standby is not applying redo.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "3b058efb82f647fa9fed592ede60db1e",
+      "name": "Data Guard: Archive gaps",
+      "type": "DEPENDENT",
+      "key": "ora.dg.archive_gaps",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "V$ARCHIVE_GAP rows (standby).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "replication"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_dataguard]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].archive_gaps"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "689abb8e9c9d4f16a2c2e9c4e4fe841c",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.dg.archive_gaps,10m)>0",
+        "name": "Oracle: Archive gap on standby {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "Missing archived logs: fetch them or rebuild the standby (V$ARCHIVE_GAP).",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "replication"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "0ad0e6b5c7694865b7d28205cd49e380",
+      "name": "Backup: Age of last successful database backup",
+      "type": "DEPENDENT",
+      "key": "ora.backup.db_age_s",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "-1 = no backup in the last 60 days of V$RMAN_BACKUP_JOB_DETAILS.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "backup"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_backup]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].last_db_backup_age_s"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "95902e3b83bc4b9baaa94201ccfc7cdf",
+        "expression": "{$ORA.BACKUP.CHECK}=1 and (last(/Oracle Enterprise by Zabbix agent 2/ora.backup.db_age_s)<0 or last(/Oracle Enterprise by Zabbix agent 2/ora.backup.db_age_s)>{$ORA.BACKUP.DB.MAX})",
+        "name": "Oracle: No successful database backup for over {$ORA.BACKUP.DB.MAX}s on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "V$RMAN_BACKUP_JOB_DETAILS shows no recent COMPLETED backup. Set {$ORA.BACKUP.CHECK}=0 if backups are not taken with RMAN.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "backup"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "441fdd03e2f445b7bd4d8be6274ad3ab",
+      "name": "Backup: Age of last successful archived-log backup",
+      "type": "DEPENDENT",
+      "key": "ora.backup.arch_age_s",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "-1 = none.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "backup"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_backup]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].last_arch_backup_age_s"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "23380e85eb394d7da89a33cdd9048b00",
+        "expression": "{$ORA.BACKUP.CHECK}=1 and last(/Oracle Enterprise by Zabbix agent 2/ora.archivelog)=1 and (last(/Oracle Enterprise by Zabbix agent 2/ora.backup.arch_age_s)<0 or last(/Oracle Enterprise by Zabbix agent 2/ora.backup.arch_age_s)>{$ORA.BACKUP.ARCH.MAX})",
+        "name": "Oracle: No successful archived-log backup for over {$ORA.BACKUP.ARCH.MAX}s on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Archived logs are not being backed up: the FRA will fill up.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "backup"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "0ca2ca8af00e4cf3ba30ff2b46168b33",
+      "name": "Backup: Failed jobs (24h)",
+      "type": "DEPENDENT",
+      "key": "ora.backup.failed_24h",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "backup"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_backup]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].failed_24h"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "2c5d317a28ca40a6abd197f7c01395fa",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.backup.failed_24h)>0 and {$ORA.BACKUP.CHECK}=1",
+        "name": "Oracle: RMAN backup failed in the last 24h on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "See V$RMAN_OUTPUT / the RMAN log.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "backup"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "3e46238b66f74756b4c30bb86de5fab4",
+      "name": "Backup: Jobs started (24h)",
+      "type": "DEPENDENT",
+      "key": "ora.backup.jobs_24h",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "backup"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_backup]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].jobs_24h"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "0f60fdbc805e4d97ba440aef38f74e4b",
+      "name": "Backup: Longest running job",
+      "type": "DEPENDENT",
+      "key": "ora.backup.running_s",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "s",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "backup"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_backup]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].running_s"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "1f0f5eff5a714be38f4085caaf1a8882",
+      "name": "Objects: Invalid (application schemas)",
+      "type": "DEPENDENT",
+      "key": "ora.obj.invalid_app",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Excludes Oracle-maintained schemas.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "objects"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_objects]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].invalid_objects_app"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "22fd200fa7404013b8853e416043cd60",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.obj.invalid_app,30m)>{$ORA.INVALID.MAX}",
+        "name": "Oracle: Invalid application objects on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Recompile (UTL_RECOMP.RECOMP_PARALLEL) and check the cause (failed deployment / patch).",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "objects"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "c70a9bf6af9a47dca427eefeee810f51",
+      "name": "Objects: Invalid (all schemas)",
+      "type": "DEPENDENT",
+      "key": "ora.obj.invalid_all",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "objects"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_objects]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].invalid_objects_all"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "8de0f3b0b98144d5aadec7295ed933a4",
+      "name": "Objects: Unusable indexes",
+      "type": "DEPENDENT",
+      "key": "ora.obj.unusable_indexes",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Queries fall back to full scans or fail with ORA-01502.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "objects"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_objects]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].unusable_indexes"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "d846bf4a2d954545b04c7ef8aa8a3e75",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.obj.unusable_indexes,30m)>0",
+        "name": "Oracle: Unusable indexes on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Rebuild them (ALTER INDEX ... REBUILD). Typical after partition maintenance / move.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "objects"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "93cddeaaa1614aadba0147b149ae87a3",
+      "name": "Jobs: Failed scheduler runs (24h)",
+      "type": "DEPENDENT",
+      "key": "ora.jobs.failed_24h",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "jobs"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_objects]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].failed_jobs_24h"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "04c39a9a171c4b36adf8b837e32eb4e7",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.jobs.failed_24h)>0",
+        "name": "Oracle: Scheduler job failures in the last 24h on {HOST.NAME}",
+        "priority": "INFO",
+        "description": "DBA_SCHEDULER_JOB_RUN_DETAILS.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "jobs"
+         }
+        ],
+        "manual_close": "YES"
+       }
+      ]
+     },
+     {
+      "uuid": "605fb7dddffa48caacae4267a1034913",
+      "name": "Jobs: Broken scheduler jobs",
+      "type": "DEPENDENT",
+      "key": "ora.jobs.broken",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "jobs"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_objects]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].broken_jobs"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "61495d621cc947cea2f9b50133cb4ebf",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.jobs.broken,30m)>0",
+        "name": "Oracle: Broken scheduler jobs on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "DBA_SCHEDULER_JOBS.STATE = BROKEN.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "jobs"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "86b8d8dedacc4614a648e08ec62e2bf6",
+      "name": "Jobs: Broken DBMS_JOB jobs",
+      "type": "DEPENDENT",
+      "key": "ora.jobs.broken_legacy",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "jobs"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_objects]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].broken_dbms_jobs"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "f350547bcc7a4167b87b5c2864d71d7f",
+      "name": "Accounts: Locked (non Oracle-maintained)",
+      "type": "DEPENDENT",
+      "key": "ora.users.locked",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "security"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_objects]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].locked_users_app"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "9792bb0852204ff4953b74041261774d",
+      "name": "Accounts: Password expired (grace period)",
+      "type": "DEPENDENT",
+      "key": "ora.users.grace",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "security"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_objects]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].grace_expiring_users"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "e6b92b01d7c14035bfd5069043f1d4a0",
+      "name": "Accounts: Days until the monitoring password expires",
+      "type": "DEPENDENT",
+      "key": "ora.monitor.pw_days_left",
+      "delay": "0",
+      "value_type": "FLOAT",
+      "units": "d",
+      "description": "9999 = does not expire. An expired monitoring account is a monitoring blind spot.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "security"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_objects]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].monitor_pw_days_left"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "731b334f6ede4340af2077d3385bdc75",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.monitor.pw_days_left)<{$ORA.MONITOR.PW.DAYS}",
+        "name": "Oracle: Monitoring account password expires in less than {$ORA.MONITOR.PW.DAYS} days on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Change the password (and the Zabbix macro) or put the account on a profile with PASSWORD_LIFE_TIME UNLIMITED.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "security"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "035e1be5abd041a5a8fca33dbbcb120d",
+      "name": "Alert log: ORA-00600 / ORA-07445 (15m)",
+      "type": "DEPENDENT",
+      "key": "ora.alert.internal",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Internal errors: open a Service Request.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "alertlog"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_alertlog]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].internal_errors"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "e152c12b5ec146a9890c5d7b2cb2ac84",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.alert.internal)>0",
+        "name": "Oracle: Internal error (ORA-00600 / ORA-07445) in the alert log on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "Collect the incident with ADRCI (ips pack) and open a Service Request.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "alertlog"
+         }
+        ],
+        "manual_close": "YES"
+       }
+      ]
+     },
+     {
+      "uuid": "e72a789815184f638a0124c85ef1f5ac",
+      "name": "Alert log: ORA-04031 (15m)",
+      "type": "DEPENDENT",
+      "key": "ora.alert.shared_pool",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Cannot allocate shared pool memory.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "alertlog"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_alertlog]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].shared_pool_errors"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "5806ca44418446f98a5f1b2e51298328",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.alert.shared_pool)>0",
+        "name": "Oracle: ORA-04031 (shared pool exhausted) in the alert log on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "Hard parse storm / fragmentation: check literals, SHARED_POOL_SIZE.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "alertlog"
+         }
+        ],
+        "manual_close": "YES"
+       }
+      ]
+     },
+     {
+      "uuid": "a688eed74ab5459ea8118acfba7c6a82",
+      "name": "Alert log: ORA-01555 (15m)",
+      "type": "DEPENDENT",
+      "key": "ora.alert.snapshot_old",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Snapshot too old: undo retention too short for long queries.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "alertlog"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_alertlog]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].snapshot_too_old"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "ae4a05727d7c410db4bb2984b176d51f",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.alert.snapshot_old)>0",
+        "name": "Oracle: ORA-01555 snapshot too old on {HOST.NAME}",
+        "priority": "INFO",
+        "description": "Undo retention too short for the longest queries.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "alertlog"
+         }
+        ],
+        "manual_close": "YES"
+       }
+      ]
+     },
+     {
+      "uuid": "d50f88ee77224ee28e25c409ccf25160",
+      "name": "Alert log: ORA-00060 deadlocks (15m)",
+      "type": "DEPENDENT",
+      "key": "ora.alert.deadlocks",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "alertlog"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_alertlog]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].deadlocks"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "5e8b19b9f1eb463abdcc727a6688b6ff",
+      "name": "Alert log: ORA-01653/01654/01688 space errors (15m)",
+      "type": "DEPENDENT",
+      "key": "ora.alert.space",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "Unable to extend a table/index/partition.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "alertlog"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_alertlog]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].space_errors"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ],
+      "triggers": [
+       {
+        "uuid": "db24a18b3e294a7e9bf18f95676c524b",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.alert.space)>0",
+        "name": "Oracle: Space allocation errors (ORA-01653/01654/01688) on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "A segment could not extend: add a datafile or enable AUTOEXTEND.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "alertlog"
+         }
+        ],
+        "manual_close": "YES"
+       }
+      ]
+     },
+     {
+      "uuid": "41c4926544ca4016a3cccdfe2f22bb30",
+      "name": "Alert log: ORA- messages (15m)",
+      "type": "DEPENDENT",
+      "key": "ora.alert.total",
+      "delay": "0",
+      "value_type": "UNSIGNED",
+      "units": "",
+      "description": "",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "alertlog"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_alertlog]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].ora_errors_total"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "8d6bfb572cee4ccbac32033c2264bb7f",
+      "name": "Locks: Blocking chains",
+      "type": "DEPENDENT",
+      "key": "ora.blocking.text",
+      "delay": "0",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Who blocks whom (top 10 by wait time).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "locks"
+       }
+      ],
+      "trends": "0",
+      "history": "7d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_sessions]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].text"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "2a48c3e9ec9b47ceb604205fa5162714",
+      "name": "Statements: Top SQL by elapsed time",
+      "type": "DEPENDENT",
+      "key": "ora.topsql.text",
+      "delay": "0",
+      "value_type": "TEXT",
+      "units": "",
+      "description": "Top 10 from V$SQLSTATS (cumulative while cached).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "statements"
+       }
+      ],
+      "trends": "0",
+      "history": "7d",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_top_sql]"
+      },
+      "preprocessing": [
+       {
+        "type": "JSONPATH",
+        "parameters": [
+         "$[0].text"
+        ],
+        "error_handler": "DISCARD_VALUE"
+       }
+      ]
+     },
+     {
+      "uuid": "416285403ac146e0b9c75efafc8509f1",
+      "name": "Cache: Buffer cache hit ratio",
+      "type": "CALCULATED",
+      "key": "ora.cache.hit.pct",
+      "delay": "{$ORA.INTERVAL.FAST}",
+      "value_type": "FLOAT",
+      "units": "%",
+      "description": "100 x (1 - physical reads / logical reads) over the last interval. 100 when idle.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "cache"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "params": "100*(1-last(//ora.physical_reads.rate)/(last(//ora.logical_reads.rate)+1))",
+      "triggers": [
+       {
+        "uuid": "415dc15648444ce8b6758a2d6b1ac443",
+        "expression": "avg(/Oracle Enterprise by Zabbix agent 2/ora.cache.hit.pct,15m)<{$ORA.CACHE.HIT.MIN} and avg(/Oracle Enterprise by Zabbix agent 2/ora.logical_reads.rate,15m)>{$ORA.CACHE.MINREADS}",
+        "name": "Oracle: Buffer cache hit ratio below {$ORA.CACHE.HIT.MIN}% on {HOST.NAME}",
+        "priority": "INFO",
+        "description": "Only alerts when the instance is actually busy. Check DB_CACHE_SIZE and the top SQL by physical reads.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "32714746530f46038f6c8fd9382087a4",
+      "name": "Transactions: Per second",
+      "type": "CALCULATED",
+      "key": "ora.tps",
+      "delay": "{$ORA.INTERVAL.FAST}",
+      "value_type": "FLOAT",
+      "units": "/s",
+      "description": "Commits + rollbacks per second.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "params": "last(//ora.commits.rate)+last(//ora.rollbacks.rate)"
+     },
+     {
+      "uuid": "822c74ebca714e058be9e6df5d95d3c8",
+      "name": "Transactions: Rollback ratio",
+      "type": "CALCULATED",
+      "key": "ora.rollback.pct",
+      "delay": "{$ORA.INTERVAL.FAST}",
+      "value_type": "FLOAT",
+      "units": "%",
+      "description": "Rollbacks / (commits + rollbacks).",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "transactions"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "params": "100*last(//ora.rollbacks.rate)/(last(//ora.commits.rate)+last(//ora.rollbacks.rate)+0.001)"
+     },
+     {
+      "uuid": "729f4a6ea73c4b43a5f451d6cf099a53",
+      "name": "Parsing: Hard parse ratio",
+      "type": "CALCULATED",
+      "key": "ora.parse.hard.pct",
+      "delay": "{$ORA.INTERVAL.FAST}",
+      "value_type": "FLOAT",
+      "units": "%",
+      "description": "Hard parses / total parses.",
+      "tags": [
+       {
+        "tag": "component",
+        "value": "parsing"
+       }
+      ],
+      "trends": "365d",
+      "history": "31d",
+      "params": "100*last(//ora.parse_hard.rate)/(last(//ora.parse_total.rate)+0.001)",
+      "triggers": [
+       {
+        "uuid": "903a07ddb08d4515b7f56bb725910740",
+        "expression": "avg(/Oracle Enterprise by Zabbix agent 2/ora.parse_hard.rate,15m)>{$ORA.HARDPARSE.MAX}",
+        "name": "Oracle: Hard parse rate above {$ORA.HARDPARSE.MAX}/s on {HOST.NAME}",
+        "priority": "INFO",
+        "description": "Missing bind variables / cursor_sharing / small shared pool.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "performance"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "discovery_rules": [
+     {
+      "uuid": "ef0268a5635a48d7a5e751546bbee53c",
+      "name": "Oracle: Tablespace discovery",
+      "type": "DEPENDENT",
+      "key": "ora.ts.discovery",
+      "delay": "0",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_tablespaces]"
+      },
+      "lifetime": "7d",
+      "description": "Permanent, undo and temporary tablespaces.",
+      "lld_macro_paths": [
+       {
+        "lld_macro": "{#TS}",
+        "path": "$.name"
+       }
+      ],
+      "item_prototypes": [
+       {
+        "uuid": "f3d7b3d5403b4f16997e463802397a20",
+        "name": "TS {#TS}: Used % of maximum size",
+        "type": "DEPENDENT",
+        "key": "ora.ts.used_pct[{#TS}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "%",
+        "description": "Relative to the size the tablespace can autoextend to (not to its current size).",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "capacity"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_tablespaces]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#TS}')].used_pct.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         }
+        ]
+       },
+       {
+        "uuid": "ab2e3c8b10f74598bd11d53beacae08c",
+        "name": "TS {#TS}: Used",
+        "type": "DEPENDENT",
+        "key": "ora.ts.used[{#TS}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "B",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "capacity"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_tablespaces]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#TS}')].used_bytes.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         }
+        ]
+       },
+       {
+        "uuid": "e8799ce0c7024164ab922efad6d4883b",
+        "name": "TS {#TS}: Maximum size",
+        "type": "DEPENDENT",
+        "key": "ora.ts.max[{#TS}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "B",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "capacity"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_tablespaces]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#TS}')].max_bytes.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         }
+        ]
+       },
+       {
+        "uuid": "c0ea889d1622492c86188daa9a6df0b0",
+        "name": "TS {#TS}: Free (to maximum size)",
+        "type": "DEPENDENT",
+        "key": "ora.ts.free[{#TS}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "B",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "capacity"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_tablespaces]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#TS}')].free_bytes.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         }
+        ]
+       },
+       {
+        "uuid": "84a5cf2bf6e240d2b350e0dabf2f6090",
+        "name": "TS {#TS}: Online",
+        "type": "DEPENDENT",
+        "key": "ora.ts.online[{#TS}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "capacity"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_tablespaces]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#TS}')].online.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         }
+        ],
+        "valuemap": {
+         "name": "Oracle yes/no"
+        }
+       }
+      ],
+      "trigger_prototypes": [
+       {
+        "uuid": "8a28b91a8b084a929a308a37deff1c91",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.ts.used_pct[{#TS}],5m)>{$ORA.TS.PUSED.HIGH:\"{#TS}\"}",
+        "name": "Oracle: Tablespace {#TS} above {$ORA.TS.PUSED.HIGH:\"{#TS}\"}% on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "ORA-01653 / ORA-01654 / ORA-01688 follow when it is full. Add a datafile, raise MAXSIZE, or purge data.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ]
+       },
+       {
+        "uuid": "c613d222466a457481b3e2072a269d6f",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.ts.used_pct[{#TS}],5m)>{$ORA.TS.PUSED.WARN:\"{#TS}\"}",
+        "name": "Oracle: Tablespace {#TS} above {$ORA.TS.PUSED.WARN:\"{#TS}\"}% on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ],
+        "dependencies": [
+         {
+          "name": "Oracle: Tablespace {#TS} above {$ORA.TS.PUSED.HIGH:\"{#TS}\"}% on {HOST.NAME}",
+          "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.ts.used_pct[{#TS}],5m)>{$ORA.TS.PUSED.HIGH:\"{#TS}\"}"
+         }
+        ]
+       },
+       {
+        "uuid": "7ef1255edf0641c283f83d25ac03ae77",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.ts.online[{#TS}])=0",
+        "name": "Oracle: Tablespace {#TS} is not online on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "Offline / read-only-offline tablespace: objects in it are inaccessible.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ],
+        "manual_close": "YES"
+       }
+      ],
+      "graph_prototypes": [
+       {
+        "uuid": "e0f61d8adfa341aab60973df8b908f4c",
+        "name": "ORA TS {#TS}: Usage",
+        "type": "STACKED",
+        "graph_items": [
+         {
+          "sortorder": "0",
+          "color": "D55E00",
+          "item": {
+           "host": "Oracle Enterprise by Zabbix agent 2",
+           "key": "ora.ts.used[{#TS}]"
+          }
+         },
+         {
+          "sortorder": "1",
+          "color": "009E73",
+          "item": {
+           "host": "Oracle Enterprise by Zabbix agent 2",
+           "key": "ora.ts.free[{#TS}]"
+          }
+         }
+        ]
+       },
+       {
+        "uuid": "7994418782a24d7088ff645e516529a7",
+        "name": "ORA TS {#TS}: Used %",
+        "type": "NORMAL",
+        "graph_items": [
+         {
+          "sortorder": "0",
+          "color": "0072B2",
+          "item": {
+           "host": "Oracle Enterprise by Zabbix agent 2",
+           "key": "ora.ts.used_pct[{#TS}]"
+          }
+         }
+        ],
+        "ymin_type_1": "FIXED",
+        "yaxismin": "0",
+        "ymax_type_1": "FIXED",
+        "yaxismax": "100"
+       }
+      ],
+      "filter": {
+       "evaltype": "AND_OR",
+       "conditions": [
+        {
+         "macro": "{#TS}",
+         "value": "{$ORA.TS.MATCHES}",
+         "formulaid": "A"
+        },
+        {
+         "macro": "{#TS}",
+         "value": "{$ORA.TS.NOT_MATCHES}",
+         "operator": "NOT_MATCHES_REGEX",
+         "formulaid": "B"
+        }
+       ]
+      }
+     },
+     {
+      "uuid": "66084774962b4649858e13c246341e0c",
+      "name": "Oracle: ASM disk group discovery",
+      "type": "DEPENDENT",
+      "key": "ora.asm.discovery",
+      "delay": "0",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_asm]"
+      },
+      "lifetime": "7d",
+      "description": "ASM disk groups (nothing is discovered without ASM).",
+      "lld_macro_paths": [
+       {
+        "lld_macro": "{#DG}",
+        "path": "$.name"
+       }
+      ],
+      "item_prototypes": [
+       {
+        "uuid": "160abb4286654e5d9c3654c03d203e62",
+        "name": "ASM {#DG}: Used %",
+        "type": "DEPENDENT",
+        "key": "ora.asm.used_pct[{#DG}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "%",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "capacity"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_asm]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#DG}')].used_pct.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         }
+        ]
+       },
+       {
+        "uuid": "986d35c207764d3586b5e370b97c1a6b",
+        "name": "ASM {#DG}: Usable % (after redundancy and rebuild reserve)",
+        "type": "DEPENDENT",
+        "key": "ora.asm.usable_pct[{#DG}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "%",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "capacity"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_asm]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#DG}')].usable_pct.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         }
+        ]
+       },
+       {
+        "uuid": "afa29cc6bdf34c77ba7d71590786172e",
+        "name": "ASM {#DG}: Total",
+        "type": "DEPENDENT",
+        "key": "ora.asm.total[{#DG}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "B",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "capacity"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_asm]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#DG}')].total_bytes.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         }
+        ]
+       },
+       {
+        "uuid": "3d1997d4451846adad7c11dd276dcc2b",
+        "name": "ASM {#DG}: Free",
+        "type": "DEPENDENT",
+        "key": "ora.asm.free[{#DG}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "B",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "capacity"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_asm]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#DG}')].free_bytes.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         }
+        ]
+       },
+       {
+        "uuid": "698d6c1515184613b8589fab5aad97b5",
+        "name": "ASM {#DG}: Usable",
+        "type": "DEPENDENT",
+        "key": "ora.asm.usable[{#DG}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "B",
+        "description": "USABLE_FILE_MB: negative means a disk failure could not be rebuilt.",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "capacity"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_asm]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#DG}')].usable_bytes.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         }
+        ]
+       },
+       {
+        "uuid": "ed8eac3937774591a7c361d1d050663f",
+        "name": "ASM {#DG}: Mounted",
+        "type": "DEPENDENT",
+        "key": "ora.asm.mounted[{#DG}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "capacity"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_asm]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#DG}')].mounted.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         }
+        ],
+        "valuemap": {
+         "name": "Oracle yes/no"
+        }
+       },
+       {
+        "uuid": "891c17eca7f34341a51480c067541f1e",
+        "name": "ASM {#DG}: Offline disks",
+        "type": "DEPENDENT",
+        "key": "ora.asm.offline[{#DG}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "capacity"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_asm]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#DG}')].offline_disks.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         }
+        ]
+       }
+      ],
+      "trigger_prototypes": [
+       {
+        "uuid": "046a70a0e99a42a68e7e64b7587a194c",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.asm.used_pct[{#DG}],5m)>{$ORA.ASM.PUSED.HIGH}",
+        "name": "Oracle: ASM disk group {#DG} above {$ORA.ASM.PUSED.HIGH}% used on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ]
+       },
+       {
+        "uuid": "4c463c4f7395448886b9f07b84ce11c3",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.asm.used_pct[{#DG}],5m)>{$ORA.ASM.PUSED.WARN}",
+        "name": "Oracle: ASM disk group {#DG} above {$ORA.ASM.PUSED.WARN}% used on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ],
+        "dependencies": [
+         {
+          "name": "Oracle: ASM disk group {#DG} above {$ORA.ASM.PUSED.HIGH}% used on {HOST.NAME}",
+          "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.asm.used_pct[{#DG}],5m)>{$ORA.ASM.PUSED.HIGH}"
+         }
+        ]
+       },
+       {
+        "uuid": "6cef9a7c89c84f0685586af7c0e4df38",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.asm.offline[{#DG}],3m)>0",
+        "name": "Oracle: ASM disk group {#DG} has offline disks on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "Redundancy is degraded; a second failure may lose data.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ],
+        "manual_close": "YES"
+       },
+       {
+        "uuid": "22b228f7b3644635b926c473a30ee0a2",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.asm.mounted[{#DG}])=0",
+        "name": "Oracle: ASM disk group {#DG} is not mounted on {HOST.NAME}",
+        "priority": "HIGH",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ],
+        "manual_close": "YES"
+       },
+       {
+        "uuid": "a463eccb2b4e440f9e28b82b717881ff",
+        "expression": "last(/Oracle Enterprise by Zabbix agent 2/ora.asm.usable[{#DG}])<0",
+        "name": "Oracle: ASM disk group {#DG} cannot rebuild after a disk failure on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "USABLE_FILE_MB < 0: not enough free space to restore redundancy.",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "capacity"
+         }
+        ],
+        "manual_close": "YES"
+       }
+      ],
+      "graph_prototypes": [
+       {
+        "uuid": "d9465469c1434fe5b579912204381923",
+        "name": "ORA ASM {#DG}: Space",
+        "type": "NORMAL",
+        "graph_items": [
+         {
+          "sortorder": "0",
+          "color": "009E73",
+          "item": {
+           "host": "Oracle Enterprise by Zabbix agent 2",
+           "key": "ora.asm.free[{#DG}]"
+          }
+         },
+         {
+          "sortorder": "1",
+          "color": "999999",
+          "item": {
+           "host": "Oracle Enterprise by Zabbix agent 2",
+           "key": "ora.asm.total[{#DG}]"
+          }
+         }
+        ]
+       },
+       {
+        "uuid": "18cd87072fea480993121b1606708b80",
+        "name": "ORA ASM {#DG}: Used %",
+        "type": "NORMAL",
+        "graph_items": [
+         {
+          "sortorder": "0",
+          "color": "D55E00",
+          "item": {
+           "host": "Oracle Enterprise by Zabbix agent 2",
+           "key": "ora.asm.used_pct[{#DG}]"
+          }
+         },
+         {
+          "sortorder": "1",
+          "color": "009E73",
+          "item": {
+           "host": "Oracle Enterprise by Zabbix agent 2",
+           "key": "ora.asm.usable_pct[{#DG}]"
+          }
+         }
+        ],
+        "ymin_type_1": "FIXED",
+        "yaxismin": "0",
+        "ymax_type_1": "FIXED",
+        "yaxismax": "100"
+       }
+      ]
+     },
+     {
+      "uuid": "f847509f5bbd44d4bc431a32169afe10",
+      "name": "Oracle: Wait class discovery",
+      "type": "DEPENDENT",
+      "key": "ora.wait.discovery",
+      "delay": "0",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_waits]"
+      },
+      "lifetime": "7d",
+      "description": "Wait classes except Idle.",
+      "lld_macro_paths": [
+       {
+        "lld_macro": "{#WCLASS}",
+        "path": "$.name"
+       }
+      ],
+      "item_prototypes": [
+       {
+        "uuid": "6142aef2577c45e6b8100cfdc6976e63",
+        "name": "Wait class {#WCLASS}: Time waited",
+        "type": "DEPENDENT",
+        "key": "ora.wait.time.rate[{#WCLASS}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "",
+        "description": "Seconds of foreground wait per second of wall clock (= average sessions waiting in this class).",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "waits"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_waits]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#WCLASS}')].time_waited_us.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         },
+         {
+          "type": "CHANGE_PER_SECOND",
+          "parameters": [
+           ""
+          ]
+         },
+         {
+          "type": "MULTIPLIER",
+          "parameters": [
+           "0.000001"
+          ]
+         }
+        ]
+       },
+       {
+        "uuid": "896418c34d5d485d9c410b995708ae84",
+        "name": "Wait class {#WCLASS}: Waits",
+        "type": "DEPENDENT",
+        "key": "ora.wait.count.rate[{#WCLASS}]",
+        "delay": "0",
+        "value_type": "FLOAT",
+        "units": "/s",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "waits"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_waits]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#WCLASS}')].waits.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         },
+         {
+          "type": "CHANGE_PER_SECOND",
+          "parameters": [
+           ""
+          ]
+         }
+        ]
+       }
+      ],
+      "trigger_prototypes": [],
+      "graph_prototypes": [
+       {
+        "uuid": "b7d2f74ffa52465695a4c3b99c48562b",
+        "name": "ORA wait class {#WCLASS}: Time waited",
+        "type": "NORMAL",
+        "graph_items": [
+         {
+          "sortorder": "0",
+          "color": "0072B2",
+          "item": {
+           "host": "Oracle Enterprise by Zabbix agent 2",
+           "key": "ora.wait.time.rate[{#WCLASS}]"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "aaafe023c83440098abebfc1348fbc4d",
+      "name": "Oracle: PDB discovery",
+      "type": "DEPENDENT",
+      "key": "ora.pdb.discovery",
+      "delay": "0",
+      "master_item": {
+       "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_pdbs]"
+      },
+      "lifetime": "7d",
+      "description": "Pluggable databases visible to the monitoring account.",
+      "lld_macro_paths": [
+       {
+        "lld_macro": "{#PDB}",
+        "path": "$.name"
+       }
+      ],
+      "item_prototypes": [
+       {
+        "uuid": "123049dfc5f7466d868edc15fe2c8f77",
+        "name": "PDB {#PDB}: Open mode",
+        "type": "DEPENDENT",
+        "key": "ora.pdb.open[{#PDB}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "availability"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_pdbs]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#PDB}')].open_code.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         }
+        ],
+        "valuemap": {
+         "name": "Oracle PDB open mode"
+        }
+       },
+       {
+        "uuid": "ab9f6959dba24fbb91eb36bebdbb5171",
+        "name": "PDB {#PDB}: Restricted",
+        "type": "DEPENDENT",
+        "key": "ora.pdb.restricted[{#PDB}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "availability"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_pdbs]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#PDB}')].restricted.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         }
+        ],
+        "valuemap": {
+         "name": "Oracle yes/no"
+        }
+       },
+       {
+        "uuid": "aebd839f94044105bf83258d4a1ffeae",
+        "name": "PDB {#PDB}: Size",
+        "type": "DEPENDENT",
+        "key": "ora.pdb.size[{#PDB}]",
+        "delay": "0",
+        "value_type": "UNSIGNED",
+        "units": "B",
+        "description": "",
+        "tags": [
+         {
+          "tag": "component",
+          "value": "capacity"
+         }
+        ],
+        "trends": "365d",
+        "history": "31d",
+        "master_item": {
+         "key": "oracle.custom.query[\"{$ORA.URI}\",\"{$ORA.USER}\",\"{$ORA.PASSWORD}\",\"{$ORA.SERVICE}\",ora_pdbs]"
+        },
+        "preprocessing": [
+         {
+          "type": "JSONPATH",
+          "parameters": [
+           "$[?(@.name=='{#PDB}')].size_bytes.first()"
+          ],
+          "error_handler": "DISCARD_VALUE"
+         }
+        ]
+       }
+      ],
+      "trigger_prototypes": [
+       {
+        "uuid": "bbeb24ae6f8f4331aacdeb08a21d730d",
+        "expression": "max(/Oracle Enterprise by Zabbix agent 2/ora.pdb.open[{#PDB}],10m)=0",
+        "name": "Oracle: PDB {#PDB} is not open on {HOST.NAME}",
+        "priority": "WARNING",
+        "description": "The PDB is MOUNTED. Users cannot connect. (Intentional? acknowledge / close manually.)",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "availability"
+         }
+        ],
+        "manual_close": "YES"
+       },
+       {
+        "uuid": "d1b90ab0e9a04ca98c92dba609d1aadd",
+        "expression": "min(/Oracle Enterprise by Zabbix agent 2/ora.pdb.restricted[{#PDB}],10m)=1",
+        "name": "Oracle: PDB {#PDB} is in restricted mode on {HOST.NAME}",
+        "priority": "INFO",
+        "description": "",
+        "tags": [
+         {
+          "tag": "service",
+          "value": "oracle"
+         },
+         {
+          "tag": "scope",
+          "value": "availability"
+         }
+        ],
+        "manual_close": "YES"
+       }
+      ],
+      "graph_prototypes": [
+       {
+        "uuid": "43c77dad0cb2457aaddfd80f0f6faa86",
+        "name": "ORA PDB {#PDB}: Size",
+        "type": "NORMAL",
+        "graph_items": [
+         {
+          "sortorder": "0",
+          "color": "0072B2",
+          "item": {
+           "host": "Oracle Enterprise by Zabbix agent 2",
+           "key": "ora.pdb.size[{#PDB}]"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "macros": [
+     {
+      "macro": "{$ORA.URI}",
+      "description": "Connection URI of the listener (tcp://host:port). Override per host.",
+      "value": "tcp://localhost:1521"
+     },
+     {
+      "macro": "{$ORA.USER}",
+      "description": "Monitoring account (see oracle/monitoring-setup.sql).",
+      "value": "zbx_monitor"
+     },
+     {
+      "macro": "{$ORA.PASSWORD}",
+      "description": "Monitoring account password. SECRET macro - set it per host or in a global macro.",
+      "type": "SECRET_TEXT"
+     },
+     {
+      "macro": "{$ORA.SERVICE}",
+      "description": "Service name to connect to (PDB service or non-CDB service). Override per host.",
+      "value": "FREEPDB1"
+     },
+     {
+      "macro": "{$ORA.INTERVAL.FAST}",
+      "description": "Poll interval for sessions, waits, redo, Data Guard.",
+      "value": "1m"
+     },
+     {
+      "macro": "{$ORA.INTERVAL.SLOW}",
+      "description": "Poll interval for tablespaces, ASM, backups, dictionary checks, top SQL, alert log.",
+      "value": "5m"
+     },
+     {
+      "macro": "{$ORA.SESS.WARN}",
+      "description": "Sessions used % of the 'sessions' parameter - warning.",
+      "value": "80"
+     },
+     {
+      "macro": "{$ORA.SESS.HIGH}",
+      "description": "Sessions used % - high.",
+      "value": "90"
+     },
+     {
+      "macro": "{$ORA.PROC.WARN}",
+      "description": "Processes used % of the 'processes' parameter - warning.",
+      "value": "80"
+     },
+     {
+      "macro": "{$ORA.PROC.HIGH}",
+      "description": "Processes used % - high.",
+      "value": "90"
+     },
+     {
+      "macro": "{$ORA.BLOCKED.WARN}",
+      "description": "Blocked sessions (for 5m) - warning.",
+      "value": "1"
+     },
+     {
+      "macro": "{$ORA.BLOCKED.HIGH}",
+      "description": "Blocked sessions (for 3m) - high.",
+      "value": "10"
+     },
+     {
+      "macro": "{$ORA.LONGOP.MAX}",
+      "description": "Seconds a single call may stay active before alerting.",
+      "value": "1800"
+     },
+     {
+      "macro": "{$ORA.LONGTX.MAX}",
+      "description": "Seconds a transaction may stay open before alerting.",
+      "value": "3600"
+     },
+     {
+      "macro": "{$ORA.CACHE.HIT.MIN}",
+      "description": "Minimum buffer cache hit ratio %.",
+      "value": "90"
+     },
+     {
+      "macro": "{$ORA.CACHE.MINREADS}",
+      "description": "Cache-hit alert only when logical reads exceed this many blocks/s.",
+      "value": "1000"
+     },
+     {
+      "macro": "{$ORA.HARDPARSE.MAX}",
+      "description": "Hard parses per second - info (cursor sharing / bind variables).",
+      "value": "100"
+     },
+     {
+      "macro": "{$ORA.TS.MATCHES}",
+      "description": "Tablespaces to monitor (regex).",
+      "value": ".*"
+     },
+     {
+      "macro": "{$ORA.TS.NOT_MATCHES}",
+      "description": "Tablespaces to ignore (regex).",
+      "value": "CHANGE_IF_NEEDED"
+     },
+     {
+      "macro": "{$ORA.TS.PUSED.WARN}",
+      "description": "Tablespace used % of its MAXIMUM size - warning. Override per tablespace with context: {$ORA.TS.PUSED.WARN:\"USERS\"}.",
+      "value": "85"
+     },
+     {
+      "macro": "{$ORA.TS.PUSED.HIGH}",
+      "description": "Tablespace used % of its maximum size - high. Context override supported.",
+      "value": "95"
+     },
+     {
+      "macro": "{$ORA.ASM.PUSED.WARN}",
+      "description": "ASM disk group used % - warning.",
+      "value": "80"
+     },
+     {
+      "macro": "{$ORA.ASM.PUSED.HIGH}",
+      "description": "ASM disk group used % - high.",
+      "value": "90"
+     },
+     {
+      "macro": "{$ORA.FRA.PUSED.WARN}",
+      "description": "Fast Recovery Area used % (excluding reclaimable) - warning.",
+      "value": "80"
+     },
+     {
+      "macro": "{$ORA.FRA.PUSED.HIGH}",
+      "description": "Fast Recovery Area used % - high.",
+      "value": "90"
+     },
+     {
+      "macro": "{$ORA.REDO.UNARCHIVED.MAX}",
+      "description": "Unarchived non-current redo groups tolerated (of at least 3) before alerting - archiver stuck.",
+      "value": "2"
+     },
+     {
+      "macro": "{$ORA.LOGSWITCH.MAX}",
+      "description": "Redo log switches per hour - info (redo logs too small).",
+      "value": "60"
+     },
+     {
+      "macro": "{$ORA.ARCHIVELOG.EXPECTED}",
+      "description": "1 = the database must run in ARCHIVELOG mode (alert otherwise). Set 0 for dev/test.",
+      "value": "1"
+     },
+     {
+      "macro": "{$ORA.DG.EXPECTED}",
+      "description": "1 = a Data Guard standby destination must be configured on this primary. Set per host.",
+      "value": "0"
+     },
+     {
+      "macro": "{$ORA.DG.LAG.WARN}",
+      "description": "Standby apply/transport lag seconds - warning.",
+      "value": "60"
+     },
+     {
+      "macro": "{$ORA.DG.LAG.HIGH}",
+      "description": "Standby apply/transport lag seconds - high.",
+      "value": "600"
+     },
+     {
+      "macro": "{$ORA.BACKUP.CHECK}",
+      "description": "1 = alert when RMAN backups are missing/old/failed. Set 0 when backups are not taken via RMAN.",
+      "value": "1"
+     },
+     {
+      "macro": "{$ORA.BACKUP.DB.MAX}",
+      "description": "Max age (seconds, 2 days) of the last successful database backup.",
+      "value": "172800"
+     },
+     {
+      "macro": "{$ORA.BACKUP.ARCH.MAX}",
+      "description": "Max age (seconds, 8 hours) of the last successful archived-log backup.",
+      "value": "28800"
+     },
+     {
+      "macro": "{$ORA.INVALID.MAX}",
+      "description": "Invalid application objects tolerated.",
+      "value": "0"
+     },
+     {
+      "macro": "{$ORA.MONITOR.PW.DAYS}",
+      "description": "Warn when the monitoring account password expires within this many days.",
+      "value": "14"
+     }
+    ],
+    "valuemaps": [
+     {
+      "uuid": "90086c8e74854b33948d3eccda1abe0a",
+      "name": "Oracle ping",
+      "mappings": [
+       {
+        "value": "0",
+        "newvalue": "Down"
+       },
+       {
+        "value": "1",
+        "newvalue": "Up"
+       }
+      ]
+     },
+     {
+      "uuid": "5a115c974786427a8ef1843799d8d261",
+      "name": "Oracle instance status",
+      "mappings": [
+       {
+        "value": "0",
+        "newvalue": "Unavailable"
+       },
+       {
+        "value": "1",
+        "newvalue": "Open"
+       },
+       {
+        "value": "2",
+        "newvalue": "Mounted"
+       },
+       {
+        "value": "3",
+        "newvalue": "Started"
+       }
+      ]
+     },
+     {
+      "uuid": "1e4ff7b525aa4475856b5f9a44c051ff",
+      "name": "Oracle database role",
+      "mappings": [
+       {
+        "value": "0",
+        "newvalue": "Primary"
+       },
+       {
+        "value": "1",
+        "newvalue": "Physical standby"
+       },
+       {
+        "value": "2",
+        "newvalue": "Other standby"
+       }
+      ]
+     },
+     {
+      "uuid": "5cce7b7fc7f24a13a865681e88b2fc25",
+      "name": "Oracle yes/no",
+      "mappings": [
+       {
+        "value": "0",
+        "newvalue": "No"
+       },
+       {
+        "value": "1",
+        "newvalue": "Yes"
+       }
+      ]
+     },
+     {
+      "uuid": "f7df3759839d437e8c32c689d88b518e",
+      "name": "Oracle PDB open mode",
+      "mappings": [
+       {
+        "value": "0",
+        "newvalue": "Mounted / closed"
+       },
+       {
+        "value": "1",
+        "newvalue": "Read only"
+       },
+       {
+        "value": "2",
+        "newvalue": "Read write"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "graphs": [
+   {
+    "uuid": "32c17afbe2784081915d8597278a9d28",
+    "name": "ORA: Sessions by state",
+    "type": "STACKED",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "009E73",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.sess.active"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "56B4E9",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.sess.inactive"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "fbdcd40a8b3b4ffbae53203318cd7ca2",
+    "name": "ORA: Sessions and processes used %",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.sess.used_pct"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "E69F00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.proc.used_pct"
+      }
+     }
+    ],
+    "ymin_type_1": "FIXED",
+    "yaxismin": "0",
+    "ymax_type_1": "FIXED",
+    "yaxismax": "100"
+   },
+   {
+    "uuid": "62ef53cb9a1b49bf9d8098ba94744e37",
+    "name": "ORA: Transactions per second",
+    "type": "STACKED",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "009E73",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.commits.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "D55E00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.rollbacks.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "a89b469d37d14f4784bf86fff2d3d90c",
+    "name": "ORA: Workload (executions, user calls, parses)",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.executions.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "009E73",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.user_calls.rate"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "E69F00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.parse_total.rate"
+      }
+     },
+     {
+      "sortorder": "3",
+      "color": "D55E00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.parse_hard.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "14a240161d83408fb4704f2e0fd692f9",
+    "name": "ORA: Average active sessions and CPU",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.db_time.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "009E73",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.db_cpu.rate"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "E69F00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.cpu_used.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "6f1c9e77eb2746398b7fec1bbe02858b",
+    "name": "ORA: Buffer cache hit ratio %",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.cache.hit.pct"
+      }
+     }
+    ],
+    "ymin_type_1": "FIXED",
+    "yaxismin": "0",
+    "ymax_type_1": "FIXED",
+    "yaxismax": "100"
+   },
+   {
+    "uuid": "f191091dc477417f83024f547d8062b9",
+    "name": "ORA: Logical vs physical reads",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "009E73",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.logical_reads.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "D55E00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.physical_reads.rate"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "E69F00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.physical_writes.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "8b6b13f91b10460f8a685f094db57cc3",
+    "name": "ORA: Redo generation",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.redo_size.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "5217b33846c042f88a41560dbcfa3260",
+    "name": "ORA: Redo log switches",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.redo.switches_5m"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "D55E00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.redo.unarchived"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "fc4e84506e2d4d8ea4257478296914d1",
+    "name": "ORA: Sorts and long scans",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "009E73",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.sorts_mem.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "D55E00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.sorts_disk.rate"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "E69F00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.table_scans_long.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "b3bf1c977f594144949c9e42a6df1037",
+    "name": "ORA: Network traffic",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.net_in.rate"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "E69F00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.net_out.rate"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "7d3cbc659e8d4656a1dbdfa3a016ac87",
+    "name": "ORA: Locks and long calls",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "D55E00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.sess.blocked"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "0072B2",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.sess.longest_active_s"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "E69F00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.sess.longest_tx_s"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "fef933b667dd41239ec6b5d1d51019fe",
+    "name": "ORA: PGA memory",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "009E73",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.pga.inuse"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "0072B2",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.pga.alloc"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "999999",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.pga.target"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "ced6bceb58e1420c94db9aa6d5a51708",
+    "name": "ORA: SGA memory",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.sga.total"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "009E73",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.sga.free"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "a74a482f9c8343139779c3ad0a7c86f8",
+    "name": "ORA: FRA usage",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "D55E00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.fra.used"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "009E73",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.fra.reclaimable"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "999999",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.fra.limit"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "2c6dd8e500344e008518f5d4810d9b5f",
+    "name": "ORA: FRA used %",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "D55E00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.fra.used_pct"
+      }
+     }
+    ],
+    "ymin_type_1": "FIXED",
+    "yaxismin": "0",
+    "ymax_type_1": "FIXED",
+    "yaxismax": "100"
+   },
+   {
+    "uuid": "8c829619ef7b418c94d3edebf8e314c8",
+    "name": "ORA: Data Guard lag",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "E69F00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.dg.transport_lag_s"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "0072B2",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.dg.apply_lag_s"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "fa8ab4d53b1f4066974e5c72695a39ab",
+    "name": "ORA: Backup age",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "0072B2",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.backup.db_age_s"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "E69F00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.backup.arch_age_s"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "1905aa6bc2d44c718fb36944b6fb6b1a",
+    "name": "ORA: Alert log errors (15m window)",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "999999",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.alert.total"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "D55E00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.alert.internal"
+      }
+     },
+     {
+      "sortorder": "2",
+      "color": "E69F00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.alert.space"
+      }
+     },
+     {
+      "sortorder": "3",
+      "color": "CC79A7",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.alert.shared_pool"
+      }
+     }
+    ]
+   },
+   {
+    "uuid": "4d508a4d2be84f7b93eb67d2b1cfe09d",
+    "name": "ORA: Invalid objects and unusable indexes",
+    "type": "NORMAL",
+    "graph_items": [
+     {
+      "sortorder": "0",
+      "color": "E69F00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.obj.invalid_app"
+      }
+     },
+     {
+      "sortorder": "1",
+      "color": "D55E00",
+      "item": {
+       "host": "Oracle Enterprise by Zabbix agent 2",
+       "key": "ora.obj.unusable_indexes"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}
