@@ -129,6 +129,10 @@ Template dashboards appear on every linked host: *Monitoring → Hosts → host 
 | **ORA: Backup, Data Guard & Health** | backup age, DG lag, invalid objects, broken jobs, alert-log errors, monitoring-password days left |
 | **Oracle Fleet** (global) | honeycombs for availability, sessions %, AAS, FRA %; fleet table; cross-instance graphs; page 2 = tablespace honeycomb per instance |
 
+![Oracle Fleet dashboard (lab, one instance)](img/oracle-fleet.png)
+
+*Oracle Fleet, page 1, captured from the lab (one instance, no active problems).*
+
 The **global** dashboard is not part of a template export — create it once:
 
 ```bash
